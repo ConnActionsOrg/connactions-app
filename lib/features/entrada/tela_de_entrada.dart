@@ -97,7 +97,7 @@ class _TelaDeEntradaState extends ConsumerState<TelaDeEntrada> {
                   ),
                   const SizedBox(height: Espacos.md),
                   Text(
-                    'Turmas por convite. Sem cadastro, sem senha.',
+                    'No primeiro acesso, criamos seu perfil. Você só precisa de convite para entrar em uma turma existente.',
                     style: tipografia.corpoPequeno.copyWith(
                       color: cores.sobreSuperficieVariante,
                     ),

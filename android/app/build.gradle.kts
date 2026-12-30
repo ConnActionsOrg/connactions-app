@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -6,6 +8,10 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val chave = Properties()
+val arquivoChave = rootProject.file("key.properties")
+if (arquivoChave.isFile) arquivoChave.inputStream().use { chave.load(it) }
 
 android {
     namespace = "app.connactions_app"
@@ -28,11 +34,19 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (arquivoChave.isFile) {
+            create("piloto") {
+                storeFile = rootProject.file(chave.getProperty("storeFile"))
+                storePassword = chave.getProperty("storePassword")
+                keyAlias = chave.getProperty("keyAlias")
+                keyPassword = chave.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("piloto")
         }
     }
 }
@@ -40,6 +54,12 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        check(arquivoChave.isFile) { "Configure android/key.properties para assinar a versão de distribuição." }
     }
 }
 

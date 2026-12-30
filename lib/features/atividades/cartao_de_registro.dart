@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../design/widgets/foto_da_api.dart';
 import '../../api/modelos/registro.dart';
 import '../../design/cores.dart';
 import '../../design/medidas.dart';
@@ -44,7 +45,7 @@ class CartaoDeRegistro extends StatelessWidget {
                     SizedBox(
                       width: largura,
                       height: largura,
-                      child: Image.network(
+                      child: fotoDaApi(
                         registro.miniaturaUrl,
                         fit: BoxFit.cover,
                         // sem rede a miniatura vira um fundo neutro, nunca uma exceção

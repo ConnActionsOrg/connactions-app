@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../design/widgets/foto_da_api.dart';
 import '../../api/modelos/atividade_feita.dart';
 import '../../api/modelos/foto_sem_autor.dart';
 import '../../design/cores.dart';
@@ -117,7 +118,7 @@ class _FotoGrande extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(
+                fotoDaApi(
                   fotos.first.fotoUrl,
                   fit: BoxFit.cover,
                   // sem rede a foto vira um fundo neutro, nunca uma exceção

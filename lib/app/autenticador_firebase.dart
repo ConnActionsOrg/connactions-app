@@ -60,9 +60,11 @@ class AutenticadorFirebase implements Autenticador {
       );
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
-        throw const ErroDeLogin('Login cancelado.', cancelado: true);
+        throw const ErroDeLogin(
+          'A entrada não foi concluída. Se você já escolheu a conta, avise a equipe para conferir a configuração do Google.',
+        );
       }
-      debugPrint('GoogleSignIn ${e.code}: ${e.description}');
+      debugPrint('GoogleSignIn: ${e.code}');
       throw const ErroDeLogin(
         'Não consegui entrar com o Google. Tente de novo.',
       );

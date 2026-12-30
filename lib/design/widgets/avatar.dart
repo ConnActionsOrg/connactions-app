@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'foto_da_api.dart';
 import '../cores.dart';
 import '../medidas.dart';
 import '../tipografia.dart';
@@ -43,7 +44,7 @@ class Avatar extends StatelessWidget {
             height: miolo,
             child: url == null
                 ? iniciais
-                : Image.network(
+                : fotoDaApi(
                     url,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => iniciais,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../design/widgets/foto_da_api.dart';
 import '../../api/modelos/capa_do_diario.dart';
 import '../../api/modelos/pagina_do_diario.dart';
 import '../../api/modelos/reacao.dart';
@@ -109,7 +110,7 @@ class CartaoDoDiario extends StatelessWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(Raios.pequeno),
-                    child: Image.network(
+                    child: fotoDaApi(
                       fotos[i].miniaturaUrl,
                       width: 96,
                       height: 96,

@@ -1,0 +1,5 @@
+# Copie para android/key.properties apenas no computador de compilação.
+storeFile=C:/caminho/privado/upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=

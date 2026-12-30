@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../design/widgets/foto_da_api.dart';
 import '../../api/erro_da_api.dart';
 import '../../api/mensagens.dart';
 import '../../api/modelos/atividade_da_comunidade.dart';
@@ -230,7 +231,7 @@ class _Miniaturas extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(Raios.pequeno),
-              child: Image.network(
+              child: fotoDaApi(
                 fotos[i].miniaturaUrl,
                 width: 96,
                 height: 96,

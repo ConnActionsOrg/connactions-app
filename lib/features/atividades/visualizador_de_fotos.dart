@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../design/widgets/foto_da_api.dart';
 import '../../api/erro_da_api.dart';
 import '../../api/mensagens.dart';
 import '../../design/cores.dart';
@@ -297,7 +298,7 @@ class _FotoAmpliavelState extends State<_FotoAmpliavel> {
       transformationController: _transformacao,
       minScale: 1,
       child: Center(
-        child: Image.network(
+        child: fotoDaApi(
           widget.url,
           fit: BoxFit.contain,
           errorBuilder: (_, _, _) => Icon(
