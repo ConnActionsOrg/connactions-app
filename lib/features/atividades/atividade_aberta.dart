@@ -56,11 +56,18 @@ class AtividadeAberta extends AsyncNotifier<Atividade?>
     return encerramento;
   }
 
-  Future<Registro> registrar(FotoParaEnviar foto, String legenda) async {
+  Future<Registro> registrar(
+    FotoParaEnviar foto,
+    String legenda, {
+    String? atividadeId,
+  }) async {
     final api = ref.read(apiProvider);
     final atual = await assentado;
     if (atual == null) {
       throw StateError('não há atividade aberta para registrar');
+    }
+    if (atividadeId != null && atividadeId != atual.id) {
+      throw StateError('A atividade mudou. Confira o público antes de postar.');
     }
     final registro = await api.registrar(
       atual.id,

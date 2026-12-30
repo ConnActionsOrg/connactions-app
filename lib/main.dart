@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'app/privacidade.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +18,17 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final base = Config.ambiente();
+  await Firebase.initializeApp(
+    options: kDebugMode ? null : DefaultFirebaseOptions.currentPlatform,
+  );
+  if (kDebugMode) {
+    await FirebaseAuth.instance.useAuthEmulator(
+      base.host,
+      9099,
+      automaticHostMapping: false,
+    );
+  }
 
   final autenticador = AutenticadorFirebase();
   final preferencias = await PreferenciasDoAparelho.abrir();
@@ -25,19 +37,18 @@ Future<void> main() async {
       overrides: [
         autenticadorProvider.overrideWithValue(autenticador),
         apiProvider.overrideWithValue(
-          ApiHttp(
-            base: Config.endereco(release: kReleaseMode),
-            obterToken: autenticador.obterIdToken,
-          ),
+          ApiHttp(base: base, obterToken: autenticador.obterIdToken),
         ),
         preferenciasProvider.overrideWithValue(preferencias),
         compartilhadorProvider.overrideWithValue(
           const CompartilhadorDoSistema(),
         ),
         seletorDeFotoProvider.overrideWithValue(SeletorDeFotoDoAparelho()),
-        notificadorProvider.overrideWithValue(NotificadorFirebase()),
+        notificadorProvider.overrideWithValue(
+          kDebugMode ? NotificadorLocal() : NotificadorFirebase(),
+        ),
       ],
-      child: const AppConnactions(),
+      child: const PortaDeTermos(child: AppConnactions()),
     ),
   );
 }

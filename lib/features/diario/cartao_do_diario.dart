@@ -20,6 +20,8 @@ class CartaoDoDiario extends StatelessWidget {
   const CartaoDoDiario({
     super.key,
     required this.item,
+    this.meuId,
+    this.apagar,
     required this.agora,
     required this.paleta,
     required this.aoReagir,
@@ -27,6 +29,8 @@ class CartaoDoDiario extends StatelessWidget {
   });
 
   final ItemDoDiario item;
+  final String? meuId;
+  final Future<void> Function(String)? apagar;
   final DateTime agora;
 
   /// A paleta da capa: o chip da reação que a pessoa marcou herda as cores dela.
@@ -106,6 +110,13 @@ class CartaoDoDiario extends StatelessWidget {
                     context,
                     fotos: [for (final r in fotos) FotoParaVer.doRegistro(r)],
                     indiceInicial: i,
+                    podeApagar: (foto) =>
+                        meuId != null &&
+                        foto.autor?.id == meuId &&
+                        foto.id != null,
+                    aoApagar: apagar == null
+                        ? null
+                        : (foto) => apagar!(foto.id!),
                     agora: agora,
                   ),
                   child: ClipRRect(

@@ -26,6 +26,38 @@ typedef ObterToken = Future<String?> Function();
 
 /// Cliente HTTP da API. Anexa o ID token do Firebase e traduz o envelope de erro do contrato.
 class ApiHttp implements ApiConnactions {
+  static const versao = '1';
+  Future<bool> termosAceitos() async {
+    final dados = await _enviar('GET', '/eu/termos');
+    if (dados['versao'] != versao) throw StateError('Atualize o aplicativo.');
+    return dados['aceito'] == true;
+  }
+
+  Future<void> aceitarTermos() async {
+    try {
+      await obterEu();
+    } on ErroDaApi catch (e) {
+      if (!e.perfilNaoCriado) rethrow;
+      await _despachar(
+        http.Request('POST', Uri.parse('$_base/eu'))
+          ..headers['X-Termos'] = versao,
+      );
+    }
+    await _despachar(
+      http.Request('PUT', Uri.parse('$_base/eu/termos'))
+        ..headers['X-Termos'] = versao,
+    );
+  }
+
+  @override
+  Future<void> excluirConta(String id) async {
+    final resposta = await _despachar(
+      http.Request('DELETE', Uri.parse('$_base/eu'))
+        ..headers['X-Confirmar-Exclusao'] = id,
+    );
+    if (resposta.status != 202) throw StateError('Exclusão não confirmada');
+  }
+
   ApiHttp({required Uri base, required this._obterToken, http.Client? cliente})
     : _base = base.toString().replaceAll(RegExp(r'/+$'), ''),
       _cliente = cliente ?? http.Client();

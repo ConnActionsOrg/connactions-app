@@ -18,6 +18,8 @@ import 'modelos/turma.dart';
 /// Tudo que o app pede à API, uma operação por método. A implementação real fala HTTP; os testes
 /// injetam um FakeApi com a mesma cara.
 abstract class ApiConnactions {
+  Future<void> excluirConta(String id);
+
   /// POST /eu: cria o perfil no primeiro login ou devolve o existente.
   Future<Eu> criarEu();
 

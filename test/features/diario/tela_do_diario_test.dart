@@ -178,9 +178,7 @@ void main() {
     },
   );
 
-  testWidgets('tocar numa miniatura abre o visualizador sem apagar', (
-    tester,
-  ) async {
+  testWidgets('o autor pode apagar a própria foto no Diário', (tester) async {
     telaAlta(tester); // a capa empurra o cartão para baixo da tela de teste
     await abrirDiario(
       tester,
@@ -208,7 +206,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(VisualizadorDeFotos), findsOneWidget);
-    expect(find.byTooltip('Apagar'), findsNothing); // a memória congela
+    expect(find.byTooltip('Apagar'), findsOneWidget);
   });
 
   testWidgets('carregar mais pede a página seguinte e some no fim', (

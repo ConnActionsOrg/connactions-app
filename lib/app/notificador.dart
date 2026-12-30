@@ -90,6 +90,27 @@ PermissaoDeAviso permissaoDoStatus(AuthorizationStatus status) =>
       AuthorizationStatus.deniedPermanently => PermissaoDeAviso.negada,
     };
 
+class NotificadorLocal implements Notificador {
+  @override
+  Future<PermissaoDeAviso> permissao() async => PermissaoDeAviso.concedida;
+  @override
+  Future<PermissaoDeAviso> pedirPermissao() => permissao();
+  @override
+  Future<String?> token() async => null;
+  @override
+  Stream<String> get tokensNovos => const Stream.empty();
+  @override
+  Future<void> apagarToken() async {}
+  @override
+  Future<Aviso?> tocadoAoAbrir() async => null;
+  @override
+  Stream<Aviso> get tocados => const Stream.empty();
+  @override
+  Stream<Aviso> get recebidosComAppAberto => const Stream.empty();
+  @override
+  Future<void> abrirConfiguracoes() async {}
+}
+
 class NotificadorFirebase implements Notificador {
   NotificadorFirebase({FirebaseMessaging? messaging})
     : _messaging = messaging ?? FirebaseMessaging.instance;

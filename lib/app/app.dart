@@ -17,6 +17,7 @@ class AppConnactions extends ConsumerWidget {
     // sem ouvinte o provider nem nasce: é daqui que o cadastro do aparelho vive o app inteiro
     ref.listen(cadastroDoAparelhoProvider, (_, _) {});
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       title: 'ConnActions',
       theme: _tema,
       routerConfig: ref.watch(roteadorProvider),

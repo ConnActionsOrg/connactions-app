@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import '../../app/autenticador_firebase.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -93,11 +95,19 @@ class _TelaDeEntradaState extends ConsumerState<TelaDeEntrada> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Symbols.login),
-                    label: Text(_entrando ? 'Entrando…' : 'Entrar com Google'),
+                    label: Text(
+                      _entrando
+                          ? 'Entrando…'
+                          : kDebugMode &&
+                                ref.watch(autenticadorProvider)
+                                    is AutenticadorFirebase
+                          ? 'Entrar no teste local'
+                          : 'Entrar com Google',
+                    ),
                   ),
                   const SizedBox(height: Espacos.md),
                   Text(
-                    'No primeiro acesso, criamos seu perfil. Você só precisa de convite para entrar em uma turma existente.',
+                    'Antes de criar seu perfil, você poderá ler e aceitar os termos. Fotos e legendas em atividades públicas podem aparecer na Comunidade.',
                     style: tipografia.corpoPequeno.copyWith(
                       color: cores.sobreSuperficieVariante,
                     ),

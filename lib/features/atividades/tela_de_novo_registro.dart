@@ -53,13 +53,17 @@ class _TelaDeNovoRegistroState extends ConsumerState<TelaDeNovoRegistro> {
     super.dispose();
   }
 
-  Future<void> _postar() async {
+  Future<void> _postar(String id) async {
     setState(() => _postando = true);
     // capturado antes de navegar: o aviso aparece no Feed, não nesta tela que vai fechar
     final mensageiro = ScaffoldMessenger.of(context);
     final aberta = ref.read(atividadeAbertaProvider(widget.turmaId).notifier);
     try {
-      await aberta.registrar(widget.foto, _legenda.text.trim());
+      await aberta.registrar(
+        widget.foto,
+        _legenda.text.trim(),
+        atividadeId: id,
+      );
       if (!mounted) return;
       Navigator.of(context).pop();
       mensageiro
@@ -88,7 +92,7 @@ class _TelaDeNovoRegistroState extends ConsumerState<TelaDeNovoRegistro> {
   Widget build(BuildContext context) {
     // Segura a aberta enquanto a tela existe: o registrar espera o carregamento e grava nela, e um
     // provider autoDispose sem ouvinte é descartado no meio da requisição.
-    ref.listen(atividadeAbertaProvider(widget.turmaId), (_, _) {});
+    final rodada = ref.watch(atividadeAbertaProvider(widget.turmaId)).value;
     final cores = Cores.de(context);
     final altura = MediaQuery.sizeOf(context).height * 0.6;
     return Scaffold(
@@ -101,9 +105,13 @@ class _TelaDeNovoRegistroState extends ConsumerState<TelaDeNovoRegistro> {
           Espacos.xl,
         ),
         children: [
-          const AberturaDeSecao(
+          AberturaDeSecao(
             titulo: 'Guarde\nesse momento.',
-            descricao: 'Uma foto, a sua história.',
+            descricao: rodada == null
+                ? 'Aguardando dados da atividade…'
+                : rodada.publica
+                ? 'Foto e legenda públicas na Comunidade.'
+                : 'Foto e legenda restritas à turma.',
           ),
           ClipRRect(
             borderRadius: BorderRadius.circular(Raios.medio),
@@ -138,7 +146,9 @@ class _TelaDeNovoRegistroState extends ConsumerState<TelaDeNovoRegistro> {
           ),
           const SizedBox(height: Espacos.xl),
           FilledButton(
-            onPressed: _postando ? null : _postar,
+            onPressed: _postando || rodada == null
+                ? null
+                : () => _postar(rodada.id),
             child: _postando
                 ? const SizedBox(
                     width: 18,

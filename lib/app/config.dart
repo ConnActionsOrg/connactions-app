@@ -1,5 +1,5 @@
-/// O piloto usa o Render por padrão. Para desenvolvimento local, defina
-/// `--dart-define=API_URL` ao iniciar o Flutter.
+import 'package:flutter/foundation.dart';
+
 abstract final class Config {
   static Uri endereco({required bool release, String valor = apiUrl}) {
     final uri = Uri.parse(valor);
@@ -19,8 +19,22 @@ abstract final class Config {
     return uri;
   }
 
+  static const online = 'https://connactions-api.onrender.com/v1';
+  static Uri ambiente({bool local = kDebugMode, String valor = apiUrl}) {
+    final uri = endereco(release: !local, valor: valor);
+    if (local
+        ? ![
+            'http://127.0.0.1:8090/v1',
+            'http://10.0.2.2:8090/v1',
+          ].contains(valor)
+        : valor != online) {
+      throw StateError('API_URL incompatível com o ambiente.');
+    }
+    return uri;
+  }
+
   static const apiUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'https://connactions-api.onrender.com/v1',
+    defaultValue: kDebugMode ? 'http://127.0.0.1:8090/v1' : online,
   );
 }

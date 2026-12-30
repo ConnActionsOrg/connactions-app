@@ -9,6 +9,7 @@ import '../../api/mensagens.dart';
 import '../../api/modelos/eu.dart';
 import '../../app/dependencias.dart';
 import '../../app/relogio.dart';
+import '../../app/privacidade.dart';
 import '../../app/sessao.dart';
 import '../../design/cores.dart';
 import '../../design/medidas.dart';
@@ -148,6 +149,7 @@ class _Corpo extends ConsumerWidget {
         const SizedBox(height: Espacos.xl),
         _ChamarMaisAmigos(codigo: eu.codigoDeAmigo),
         const SizedBox(height: Espacos.xl),
+        PrivacidadePerfil(id: eu.id),
         const _BotaoSair(),
       ],
     ),

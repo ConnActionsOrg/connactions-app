@@ -3,6 +3,16 @@ import 'package:connactions_app/design/widgets/foto_da_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('ambientes não compartilham a API', () {
+    const local = 'http://127.0.0.1:8090/v1';
+    expect(Config.ambiente(local: true, valor: local).host, '127.0.0.1');
+    expect(Config.ambiente(local: false, valor: Config.online).scheme, 'https');
+    expect(
+      () => Config.ambiente(local: true, valor: Config.online),
+      throwsStateError,
+    );
+    expect(() => Config.ambiente(local: false, valor: local), throwsStateError);
+  });
   const base = 'https://api.example.org/v1';
   test('release exige HTTPS e caminho da API', () {
     expect(Config.endereco(release: true, valor: base).host, 'api.example.org');

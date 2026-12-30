@@ -45,6 +45,11 @@ android {
         }
     }
     buildTypes {
+        debug { applicationIdSuffix = ".dev" }
+        // O plugin Flutter pode inicializar profile a partir de debug.
+        matching { it.name == "profile" }.configureEach {
+            applicationIdSuffix = ""
+        }
         release {
             signingConfig = signingConfigs.findByName("piloto")
         }

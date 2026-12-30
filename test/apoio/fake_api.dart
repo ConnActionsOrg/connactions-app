@@ -25,6 +25,11 @@ import 'package:connactions_app/api/modelos/turma.dart';
 
 /// Dublê da API em memória. Registra as chamadas para os testes afirmarem o que o app pediu.
 class FakeApi implements ApiConnactions {
+  @override
+  Future<void> excluirConta(String id) async {
+    chamadas.add('excluirConta');
+  }
+
   FakeApi({
     Eu? eu,
     List<Turma> turmas = const [],

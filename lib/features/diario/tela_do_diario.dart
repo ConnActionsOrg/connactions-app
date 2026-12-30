@@ -7,6 +7,10 @@ import '../../api/modelos/capa_do_diario.dart';
 import '../../api/modelos/reacao.dart';
 import '../../api/modelos/turma.dart';
 import '../../app/relogio.dart';
+import '../../app/dependencias.dart';
+import '../../app/sessao.dart';
+import '../perfil/perfil_da_pessoa.dart';
+import '../comunidade/comunidade.dart';
 import '../../design/medidas.dart';
 import '../../design/widgets/aviso.dart';
 import '../../design/widgets/botao_carregar_mais.dart';
@@ -95,6 +99,15 @@ class _ComTurma extends ConsumerWidget {
         for (final item in itens) ...[
           CartaoDoDiario(
             item: item,
+            meuId: ref.watch(perfilAtualProvider).value?.id,
+            apagar: (id) async {
+              await ref.read(apiProvider).apagarRegistro(id);
+              if (context.mounted) {
+                ref.invalidate(diarioProvider(turma.id));
+                ref.invalidate(atividadesFeitasProvider);
+                ref.invalidate(comunidadeProvider);
+              }
+            },
             agora: agora,
             paleta: capa?.paleta ?? PaletaDoDiario.padrao,
             aoReagir: (tipo) => _reagir(context, ref, item.atividade.id, tipo),

@@ -9,7 +9,7 @@ if ($saude.status -ne 'ok' -or $saude.banco -ne 'ok') { throw 'API ou banco indi
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     if ($Modo -eq 'debug') {
-        flutter run "--dart-define=API_URL=$api"
+        flutter run --profile "--dart-define=API_URL=$api"
     } else {
         if (!(Test-Path android/key.properties)) { throw 'Configure a assinatura de distribuição.' }
         flutter build $Modo --release "--dart-define=API_URL=$api"
