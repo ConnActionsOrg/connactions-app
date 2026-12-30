@@ -35,16 +35,19 @@ void main() {
     expect(api.chamadas, isEmpty);
   });
 
-  test('logado sem perfil na API: a primeira entrada cria o perfil', () async {
-    final api = FakeApi();
-    final c = montar(
-      autenticador: AutenticadorFalso(conta: contaDeTeste),
-      api: api,
-    );
-    final eu = await c.read(perfilAtualProvider.future);
-    expect(eu?.nome, 'Marina Duarte');
-    expect(api.chamadas, ['obterEu', 'criarEu']);
-  });
+  test(
+    'logado sem perfil na API: não cria perfil sem escolha de @ e aceite',
+    () async {
+      final api = FakeApi();
+      final c = montar(
+        autenticador: AutenticadorFalso(conta: contaDeTeste),
+        api: api,
+      );
+      final eu = await c.read(perfilAtualProvider.future);
+      expect(eu, isNull);
+      expect(api.chamadas, ['obterEu']);
+    },
+  );
 
   test('ErroDaApi que não é perfil_nao_criado sobe sem criar perfil', () async {
     final api = FakeApi(

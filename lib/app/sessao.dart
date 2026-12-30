@@ -15,7 +15,7 @@ final contaProvider = StreamProvider<ContaLogada?>(
   (ref) => ref.watch(autenticadorProvider).mudancas,
 );
 
-/// Perfil da pessoa logada, vindo da API. A primeira entrada é o cadastro: sem perfil (403), cria.
+/// Perfil da pessoa logada, vindo da API. O cadastro é concluído na PortaDeTermos.
 class PerfilAtual extends AsyncNotifier<Eu?> with EsperaOBuild<Eu?> {
   @override
   Future<Eu?> build() async {
@@ -25,7 +25,7 @@ class PerfilAtual extends AsyncNotifier<Eu?> with EsperaOBuild<Eu?> {
     try {
       return await api.obterEu();
     } on ErroDaApi catch (e) {
-      if (e.perfilNaoCriado) return api.criarEu();
+      if (e.perfilNaoCriado) return null;
       rethrow;
     }
   }

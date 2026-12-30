@@ -37,22 +37,22 @@ class ApiHttp implements ApiConnactions {
   }
 
   static const versao = '1';
-  Future<bool> termosAceitos() async {
+  Future<({bool perfil, bool aceito})> consultarCadastro() async {
     final dados = await _enviar('GET', '/eu/termos');
     if (dados['versao'] != versao) throw StateError('Atualize o aplicativo.');
-    return dados['aceito'] == true;
+    return (perfil: dados['perfil'] as bool, aceito: dados['aceito'] as bool);
+  }
+
+  Future<void> cadastrar({required String nome, required String handle}) async {
+    await _despachar(
+      http.Request('POST', Uri.parse('$_base/eu/cadastro'))
+        ..headers['X-Termos'] = versao
+        ..headers['Content-Type'] = 'application/json; charset=utf-8'
+        ..body = jsonEncode({'nome': nome, 'handle': handle}),
+    );
   }
 
   Future<void> aceitarTermos() async {
-    try {
-      await obterEu();
-    } on ErroDaApi catch (e) {
-      if (!e.perfilNaoCriado) rethrow;
-      await _despachar(
-        http.Request('POST', Uri.parse('$_base/eu'))
-          ..headers['X-Termos'] = versao,
-      );
-    }
     await _despachar(
       http.Request('PUT', Uri.parse('$_base/eu/termos'))
         ..headers['X-Termos'] = versao,

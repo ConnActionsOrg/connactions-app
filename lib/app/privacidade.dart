@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_http.dart';
 import '../api/erro_da_api.dart';
 import '../design/tema.dart';
+import '../design/widgets/marca.dart';
+import '../design/widgets/avatar.dart';
+import 'autenticador.dart';
 import 'dependencias.dart';
 import 'preferencias.dart';
 import 'sessao.dart';
@@ -31,6 +34,7 @@ class PortaDeTermos extends ConsumerWidget {
     if (uid == null) return child;
     return _Aceite(
       key: ValueKey(uid),
+      conta: conta.requireValue!,
       api: ref.watch(apiProvider) as ApiHttp,
       sair: ref.read(autenticadorProvider).sair,
       child: child,
@@ -42,9 +46,11 @@ class _Aceite extends StatefulWidget {
   const _Aceite({
     super.key,
     required this.api,
+    required this.conta,
     required this.sair,
     required this.child,
   });
+  final ContaLogada conta;
   final ApiHttp api;
   final Future<void> Function() sair;
   final Widget child;
@@ -53,75 +59,276 @@ class _Aceite extends StatefulWidget {
 }
 
 class _AceiteState extends State<_Aceite> {
-  bool? aceito;
-  bool ocupado = true;
-  String? erro;
+  final _form = GlobalKey<FormState>();
+  final _handle = TextEditingController();
+  late final TextEditingController _nome;
+  bool? _perfil;
+  bool _pronto = false, _termos = false, _ocupado = false;
+  String? _erro, _erroHandle;
   @override
   void initState() {
     super.initState();
+    final conta = widget.conta;
+    final nome = conta.nome?.trim() ?? '';
+    _nome = TextEditingController(
+      text: nome.isNotEmpty
+          ? nome
+          : (conta.email ?? '')
+                .split('@')
+                .first
+                .replaceAll(RegExp(r'[._-]+'), ' ')
+                .trim(),
+    );
     _consultar();
   }
 
-  Future<void> _consultar({bool confirmar = false}) async {
+  @override
+  void dispose() {
+    _nome.dispose();
+    _handle.dispose();
+    super.dispose();
+  }
+
+  String get _usuario =>
+      _handle.text.trim().replaceFirst(RegExp(r'^@'), '').toLowerCase();
+  Future<void> _consultar() async {
     setState(() {
-      ocupado = true;
-      erro = null;
+      _perfil = null;
+      _erro = null;
+      _ocupado = true;
     });
     try {
-      if (confirmar) await widget.api.aceitarTermos();
-      if (mounted) aceito = await widget.api.termosAceitos();
+      final estado = await widget.api.consultarCadastro();
+      if (!mounted) return;
+      _perfil = estado.perfil;
+      _pronto = estado.aceito && estado.perfil;
+      _termos = estado.perfil;
     } catch (e) {
-      erro = e is StateError
+      _erro = e is StateError
           ? 'Atualize o aplicativo para continuar.'
-          : 'Não foi possível verificar os termos. Confira a conexão e tente de novo.';
+          : 'Não foi possível consultar sua conta. Confira a conexão.';
     } finally {
       if (mounted) {
-        setState(() {
-          ocupado = false;
-        });
+        setState(() => _ocupado = false);
       }
     }
   }
 
+  Future<void> _confirmar() async {
+    if (_ocupado) return;
+    setState(() {
+      _ocupado = true;
+      _erro = null;
+    });
+    try {
+      if (_perfil == true) {
+        await widget.api.aceitarTermos();
+      } else {
+        await widget.api.cadastrar(nome: _nome.text.trim(), handle: _usuario);
+      }
+      _pronto = true;
+    } on ErroDaApi catch (e) {
+      if (!mounted) return;
+      if (e.codigo == 'perfil_existente') {
+        await _consultar();
+        return;
+      }
+      if (e.handleEmUso) {
+        _termos = false;
+        _erroHandle = e.mensagem;
+      } else {
+        _erro = e.mensagem;
+      }
+    } catch (_) {
+      _erro =
+          'Não foi possível confirmar. Confira a conexão e tente novamente.';
+    } finally {
+      if (mounted) {
+        setState(() => _ocupado = false);
+      }
+    }
+  }
+
+  void _avancar() {
+    if (!_form.currentState!.validate()) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _termos = true;
+      _erro = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (aceito == true) return widget.child;
+    if (_pronto) return widget.child;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: temaClaro(),
       home: Scaffold(
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Builder(
-                builder: (c) => Text(
-                  'Antes de participar',
-                  style: Theme.of(c).textTheme.headlineMedium,
+        body: SafeArea(child: Builder(builder: _conteudo)),
+      ),
+    );
+  }
+
+  Widget _conteudo(BuildContext context) {
+    final tema = Theme.of(context);
+    if (_perfil == null && _ocupado) {
+      return const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Marca(tamanho: 64),
+            SizedBox(height: 24),
+            CircularProgressIndicator(),
+          ],
+        ),
+      );
+    }
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: ListView(
+          key: ValueKey(_termos),
+          padding: const EdgeInsets.all(24),
+          children: [
+            Row(
+              children: [
+                const Marca(tamanho: 38),
+                const SizedBox(width: 8),
+                Text('ConnActions', style: tema.textTheme.titleLarge),
+              ],
+            ),
+            const SizedBox(height: 28),
+            if (_perfil == null)
+              Text(
+                'Vamos tentar de novo?',
+                style: tema.textTheme.headlineMedium,
+              )
+            else if (!_termos) ...[
+              Text('Crie sua conta', style: tema.textTheme.headlineLarge),
+              const SizedBox(height: 8),
+              const Text('Como a sua turma vai encontrar você?'),
+              const SizedBox(height: 24),
+              Center(
+                child: Avatar(
+                  nome: widget.conta.nome ?? 'Você',
+                  fotoUrl: widget.conta.fotoUrl,
+                  tamanho: 80,
                 ),
               ),
-              const SizedBox(height: 20),
-              const Text(termos, style: TextStyle(height: 1.45)),
-              const SizedBox(height: 20),
-              if (erro != null) Text(erro!),
-              if (ocupado)
-                const LinearProgressIndicator()
-              else ...[
-                FilledButton(
-                  onPressed: () => _consultar(confirmar: aceito == false),
-                  child: Text(
-                    aceito == false
-                        ? 'Li e aceito os termos'
-                        : 'Tentar novamente',
+              if (widget.conta.email != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(widget.conta.email!, textAlign: TextAlign.center),
+                ),
+              const SizedBox(height: 24),
+              Form(
+                key: _form,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _nome,
+                      decoration: const InputDecoration(labelText: 'Seu nome'),
+                      maxLength: 80,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      validator: (v) =>
+                          v == null ||
+                              v.trim().isEmpty ||
+                              v.trim().runes.length > 80
+                          ? 'Informe seu nome com até 80 caracteres.'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _handle,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: InputDecoration(
+                        labelText: 'Nome de usuário',
+                        prefixText: '@',
+                        hintText: 'seu.nome',
+                        helperText:
+                            'De 3 a 20 caracteres. Use letras sem acento, números, ponto ou sublinhado.',
+                        helperMaxLines: 3,
+                        errorText: _erroHandle,
+                        errorMaxLines: 2,
+                      ),
+                      onChanged: (_) {
+                        if (_erroHandle != null) {
+                          setState(() => _erroHandle = null);
+                        }
+                      },
+                      validator: (_) =>
+                          RegExp(r'^[a-z0-9._]{3,20}$').hasMatch(_usuario)
+                          ? null
+                          : 'Escolha um @ válido de 3 a 20 caracteres.',
+                      onFieldSubmitted: (_) => _avancar(),
+                    ),
+                  ],
+                ),
+              ),
+            ] else ...[
+              if (_perfil == false) ...[
+                Text(
+                  'Quase lá, ${_nome.text.trim().split(' ').first}!',
+                  style: tema.textTheme.headlineMedium,
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _ocupado
+                        ? null
+                        : () => setState(() {
+                            _termos = false;
+                            _erro = null;
+                          }),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: Text('Editar @$_usuario'),
                   ),
                 ),
-                TextButton(
-                  onPressed: widget.sair,
-                  child: const Text('Sair sem aceitar'),
+              ] else
+                Text(
+                  'Antes de participar',
+                  style: tema.textTheme.headlineMedium,
                 ),
-              ],
+              const SizedBox(height: 16),
+              const Text(termos, style: TextStyle(height: 1.45)),
             ],
-          ),
+            const SizedBox(height: 22),
+            if (_erro != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  _erro!,
+                  style: TextStyle(color: tema.colorScheme.error),
+                ),
+              ),
+            if (_ocupado)
+              const LinearProgressIndicator()
+            else ...[
+              FilledButton(
+                onPressed: _perfil == null
+                    ? _consultar
+                    : _termos
+                    ? _confirmar
+                    : _avancar,
+                child: Text(
+                  _perfil == null
+                      ? 'Tentar novamente'
+                      : !_termos
+                      ? 'Continuar'
+                      : _perfil == true
+                      ? 'Li e aceito os termos'
+                      : 'Aceitar termos e criar conta',
+                ),
+              ),
+              TextButton(
+                onPressed: widget.sair,
+                child: const Text('Sair sem aceitar'),
+              ),
+            ],
+          ],
         ),
       ),
     );

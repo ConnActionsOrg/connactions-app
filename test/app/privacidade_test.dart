@@ -18,7 +18,10 @@ void main() {
         expect(r.headers['Authorization'], 'Bearer token');
         if (r.method == 'GET') {
           if (r.url.path.endsWith('/termos')) {
-            return Response('{"aceito":false,"versao":"1"}', 200);
+            return Response(
+              '{"perfil":false,"aceito":false,"versao":"1"}',
+              200,
+            );
           }
           return Response(
             '{"erro":{"codigo":"perfil_nao_criado","mensagem":"pendente"}}',
@@ -28,15 +31,10 @@ void main() {
         expect(r.headers['X-Termos'], '1');
         return Response('', 204);
       });
-      expect(await api.termosAceitos(), false);
+      expect(await api.consultarCadastro(), (perfil: false, aceito: false));
       expect(chamadas, ['GET /v1/eu/termos']);
-      await api.aceitarTermos();
-      expect(chamadas, [
-        'GET /v1/eu/termos',
-        'GET /v1/eu',
-        'POST /v1/eu',
-        'PUT /v1/eu/termos',
-      ]);
+      await api.cadastrar(nome: 'Marina', handle: 'mari');
+      expect(chamadas, ['GET /v1/eu/termos', 'POST /v1/eu/cadastro']);
     },
   );
   test('exclusão confirma o perfil e exige resposta 202', () async {

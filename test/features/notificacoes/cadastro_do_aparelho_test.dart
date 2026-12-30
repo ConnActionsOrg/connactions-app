@@ -71,18 +71,14 @@ void main() {
     expect(api.chamadas, ['obterEu', 'registrarDispositivo:token-fcm-1']);
   });
 
-  test('no primeiro login cadastra só depois do POST /eu', () async {
-    final api = FakeApi(); // sem perfil: o GET /eu dá 403 e o app cria
+  test('aguarda a conclusão do cadastro antes de registrar o token', () async {
+    final api = FakeApi();
     final c = montar(api: api, notificador: NotificadorFalso());
 
     await c.read(perfilAtualProvider.future);
     await c.read(cadastroDoAparelhoProvider.future);
 
-    expect(api.chamadas, [
-      'obterEu',
-      'criarEu',
-      'registrarDispositivo:token-fcm-1',
-    ]);
+    expect(api.chamadas, ['obterEu']);
   });
 
   test('o token que o Firebase renovou é cadastrado de novo', () async {
