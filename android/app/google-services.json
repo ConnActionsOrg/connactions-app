@@ -1,41 +1,33 @@
 {
   "project_info": {
-    "project_number": "332546582088",
-    "project_id": "connactions",
-    "storage_bucket": "connactions.firebasestorage.app"
+    "project_number": "269619806610",
+    "project_id": "connactions-app-prod",
+    "storage_bucket": "connactions-app-prod.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:332546582088:android:251bea18a640dfd1265a7d",
+        "mobilesdk_app_id": "1:269619806610:android:72f49c11df29c00fe3014b",
         "android_client_info": {
           "package_name": "app.connactions"
         }
       },
       "oauth_client": [
         {
-          "client_id": "332546582088-kbhu842r52ddclrj7lp1a8m6mmn1q0ei.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "app.connactions",
-            "certificate_hash": "3c7fb7435f64258548b792773c07ecaf1591701e"
-          }
-        },
-        {
-          "client_id": "332546582088-3repjdp5suisj5o5vk4r8nqe5o6e8sgk.apps.googleusercontent.com",
+          "client_id": "269619806610-btl1dfe7rpdngravasaljjhm17v7isrp.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAMABCCqOnLHDTik1ZsZH_0so6Z7l23Nsg"
+          "current_key": "AIzaSyBCPmlJdzEpEo-3e5ittCwyS1HL-kWAU1o"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "332546582088-3repjdp5suisj5o5vk4r8nqe5o6e8sgk.apps.googleusercontent.com",
+              "client_id": "269619806610-btl1dfe7rpdngravasaljjhm17v7isrp.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
