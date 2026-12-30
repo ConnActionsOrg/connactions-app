@@ -4,13 +4,21 @@ App Flutter do ConnActions (Android primeiro). Design system, telas e decisões 
 arquitetura (pasta-mãe, `docs/superpowers/specs/`). O design original do Google Stitch está em
 `docs/design/stitch/`.
 
-## Rodar no dev
+## Piloto online no Android Studio
+
+Abra a raiz do projeto Flutter, conecte o celular por USB, autorize a depuração,
+selecione o aparelho e execute `lib/main.dart` com Run. Remova qualquer
+`--dart-define=API_URL=...` antigo da configuração de execução. O padrão é
+`https://connactions-api.onrender.com/v1`. Os dados vão para o banco do piloto
+também em debug. Para testar mudanças de configuração, pare e inicie o app novamente.
+
+## Desenvolvimento com API local no emulador
 
 1. API de pé em `http://localhost:8090` (ver `connactions-api`)
 2. Emulador: `flutter emulators --launch Pixel_9_Pro_XL`
-3. `flutter run` (a URL da API em debug é `http://10.0.2.2:8090/v1`, o host visto de dentro do emulador; outra: `--dart-define=API_URL=...`)
+3. `flutter run --dart-define=API_URL=http://10.0.2.2:8090/v1`
 
-## Celular físico (depuração sem fio)
+## API local no celular físico (depuração sem fio)
 
 `10.0.2.2` só existe no emulador. No aparelho, a API do PC chega por `adb reverse`:
 
@@ -29,7 +37,7 @@ persistência, `adb shell am force-stop app.connactions` e reabrir pelo launcher
 ## Fotos
 
 Registros e foto do perfil saem do `image_picker` (câmera ou galeria, sem permissão de manifesto no
-Android) já em 1600px, e a API normaliza e serve em `/midia`. No celular físico as URLs vêm em
+Android) já em 1600px, e a API normaliza e serve em `/midia`. Com a API local, no celular físico as URLs vêm em
 `127.0.0.1:8090`, que o `adb reverse` resolve; no emulador a API precisa de
 `MIDIA_BASE_URL=http://10.0.2.2:8090/midia` no `.env`.
 

@@ -1,5 +1,5 @@
-/// Ajustes de build. A URL da API vem de `--dart-define=API_URL`; o padrão é o host da máquina
-/// visto de dentro do emulador Android.
+/// O piloto usa o Render por padrão. Para desenvolvimento local, defina
+/// `--dart-define=API_URL` ao iniciar o Flutter.
 abstract final class Config {
   static Uri endereco({required bool release, String valor = apiUrl}) {
     final uri = Uri.parse(valor);
@@ -21,6 +21,6 @@ abstract final class Config {
 
   static const apiUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'http://10.0.2.2:8090/v1',
+    defaultValue: 'https://connactions-api.onrender.com/v1',
   );
 }
