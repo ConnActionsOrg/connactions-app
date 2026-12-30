@@ -11,6 +11,13 @@ class Turma {
     this.adminId,
     this.fotoUrl,
     this.proporAte,
+    this.desafio,
+    this.finalizaEm,
+    this.participantes = const [],
+    this.memorias = 0,
+    this.diarioTitulo,
+    this.diarioPaleta,
+    this.diarioSticker,
     required this.vezDe,
     required this.totalDeMembros,
     required this.criadoEm,
@@ -25,6 +32,16 @@ class Turma {
     adminId: json['admin_id'] as String?,
     fotoUrl: json['foto_url'] as String?,
     proporAte: DateTime.tryParse(json['propor_ate'] as String? ?? ''),
+    desafio: json['desafio'] as String?,
+    finalizaEm: DateTime.tryParse(json['finaliza_em'] as String? ?? ''),
+    participantes: (json['participantes'] as List? ?? [])
+        .cast<Map<String, dynamic>>()
+        .map(Pessoa.deJson)
+        .toList(),
+    memorias: json['memorias'] as int? ?? 0,
+    diarioTitulo: json['diario_titulo'] as String?,
+    diarioPaleta: json['diario_paleta'] as String?,
+    diarioSticker: json['diario_sticker'] as String?,
     vezDe: Pessoa.deJson(json['vez_de'] as Map<String, dynamic>),
     totalDeMembros: json['total_de_membros'] as int,
     criadoEm: DateTime.parse(json['criado_em'] as String),
@@ -36,7 +53,10 @@ class Turma {
   final String codigoConvite;
   final String criadorId;
   final String? adminId, fotoUrl;
-  final DateTime? proporAte;
+  final DateTime? proporAte, finalizaEm;
+  final String? desafio, diarioTitulo, diarioPaleta, diarioSticker;
+  final int memorias;
+  final List<Pessoa> participantes;
   bool administra(String? id) => id == (adminId ?? criadorId);
   final Pessoa vezDe;
   final int totalDeMembros;
@@ -52,6 +72,13 @@ class Turma {
         adminId: adminId,
         fotoUrl: fotoUrl,
         proporAte: proporAte,
+        desafio: desafio,
+        finalizaEm: finalizaEm,
+        participantes: participantes,
+        memorias: memorias,
+        diarioTitulo: diarioTitulo,
+        diarioPaleta: diarioPaleta,
+        diarioSticker: diarioSticker,
         vezDe: vezDe ?? this.vezDe,
         totalDeMembros: totalDeMembros ?? this.totalDeMembros,
         criadoEm: criadoEm,

@@ -59,7 +59,7 @@ Future<void> abrirComunidade(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(appDeTeste(api: api, agora: agora));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Comunidade'));
+  await tester.tap(find.text('Comunidades'));
   await tester.pumpAndSettle();
   expect(find.byType(TelaDaComunidade), findsOneWidget);
 }

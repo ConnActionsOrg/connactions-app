@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../app/relogio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../api/mensagens.dart';
@@ -73,16 +74,57 @@ Future<void> _alterar(
 final _relerVez = Provider.autoDispose
     .family<void, ({String id, DateTime prazo})>((ref, vez) {
       final espera =
-          vez.prazo.difference(DateTime.now()) + const Duration(seconds: 65);
+          vez.prazo.difference(ref.watch(relogioProvider)()) +
+          const Duration(seconds: 65);
       final timer = Timer(
         espera.isNegative ? const Duration(minutes: 1) : espera,
         () {
+          ref.invalidateSelf();
           invalidarRodada(ref.invalidate, vez.id);
           ref.invalidate(turmaDetalheProvider(vez.id));
         },
       );
       ref.onDispose(timer.cancel);
     });
+
+final _agora = StreamProvider.autoDispose<DateTime>((ref) {
+  final ler = ref.watch(relogioProvider);
+  return Stream.periodic(const Duration(seconds: 1), (_) => ler());
+});
+
+class Contador extends ConsumerWidget {
+  const Contador(this.turma, {super.key, this.grande = false});
+  final Turma turma;
+  final bool grande;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ate = turma.desafio == null ? turma.proporAte : turma.finalizaEm;
+    if (ate == null) {
+      return Text(turma.desafio == null ? 'A definir' : 'Sem prazo');
+    }
+    ref.watch(_relerVez((id: turma.id, prazo: ate)));
+    final falta = ate.difference(
+      ref.watch(_agora).value ?? ref.watch(relogioProvider)(),
+    );
+    String n(int v) => v.toString().padLeft(2, '0');
+    final tempo = falta.inSeconds <= 0
+        ? 'Prazo esgotado'
+        : falta.inDays > 0
+        ? '${falta.inDays}d ${n(falta.inHours % 24)}h ${n(falta.inMinutes % 60)}m'
+        : '${n(falta.inHours)}h ${n(falta.inMinutes % 60)}m ${n(falta.inSeconds % 60)}s';
+    return Tooltip(
+      message: _quando(ate),
+      child: Text(
+        tempo,
+        style: TextStyle(
+          fontSize: grande ? 23 : 13,
+          fontWeight: FontWeight.w800,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}
 
 class PrazoDaVez extends ConsumerWidget {
   const PrazoDaVez({super.key, required this.turma});
@@ -99,6 +141,40 @@ class PrazoDaVez extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white60,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              children: [
+                const Text(
+                  'TEMPO RESTANTE',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                Contador(turma, grande: true),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  borderRadius: BorderRadius.circular(9),
+                  value:
+                      limite
+                          .difference(
+                            ref.watch(_agora).value ??
+                                ref.watch(relogioProvider)(),
+                          )
+                          .inSeconds
+                          .clamp(0, 86400) /
+                      86400,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
             'Proposta até ${_quando(limite)}',
             style: Theme.of(context).textTheme.titleSmall,

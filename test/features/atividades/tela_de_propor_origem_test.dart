@@ -45,6 +45,11 @@ FakeApi apiCom({
 Future<void> abrirPeloFeed(WidgetTester tester, FakeApi api) async {
   await tester.pumpWidget(appDeTeste(api: api, agora: agora));
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Turma do Domingo'));
+  await tester.tap(find.text('Turma do Domingo'));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Propor atividade'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Propor atividade'));
   await tester.pumpAndSettle();
   expect(find.byType(TelaDePropor), findsOneWidget);

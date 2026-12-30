@@ -1,3 +1,4 @@
+import '../turmas/turmas.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -84,6 +85,7 @@ class _FolhaDePersonalizarState extends ConsumerState<FolhaDePersonalizar> {
           .read(apiProvider)
           .personalizarDiario(widget.turma.id, _alteracoes());
       diario.trocarCapa(nova);
+      if (mounted) ref.invalidate(turmasProvider);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       // dentro da folha: o SnackBar nasce no Scaffold de baixo e ficaria atrás dela

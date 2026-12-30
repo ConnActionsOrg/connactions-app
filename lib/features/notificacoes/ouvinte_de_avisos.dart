@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/dependencias.dart';
 import '../../app/notificador.dart';
 import '../../app/roteador.dart';
+import '../../app/sessao.dart';
 import '../../design/widgets/aviso.dart';
 import '../atividades/atividade_aberta.dart';
 import '../diario/diario.dart';
@@ -69,7 +70,15 @@ Future<void> abrirAviso(WidgetRef ref, Aviso aviso) async {
   } catch (_) {
     // o state já mudou antes da gravação: só a próxima abertura a frio perde a escolha
   }
-  roteador.go('/feed');
+  if (ref.context.mounted && ref.read(contaProvider).isLoading) {
+    try {
+      await ref.read(contaProvider.future);
+    } catch (_) {
+      return;
+    }
+  }
+  if (!ref.context.mounted || ref.read(contaProvider).value == null) return;
+  roteador.go('/feed/${aviso.turmaId}');
 }
 
 void _reler(WidgetRef ref, String turmaId) {

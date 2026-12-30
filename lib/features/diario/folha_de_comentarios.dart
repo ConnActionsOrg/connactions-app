@@ -19,19 +19,27 @@ Future<void> mostrarFolhaDeComentarios(
   BuildContext context, {
   required String turmaId,
   required String atividadeId,
+  bool emAndamento = false,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   useRootNavigator: true,
-  builder: (_) =>
-      FolhaDeComentarios(alvo: (turmaId: turmaId, atividadeId: atividadeId)),
+  builder: (_) => FolhaDeComentarios(
+    emAndamento: emAndamento,
+    alvo: (turmaId: turmaId, atividadeId: atividadeId),
+  ),
 );
 
-/// Os comentários de uma atividade encerrada e o campo para escrever o seu. Toda falha aparece
+/// Os comentários de uma atividade da turma e o campo para escrever o seu. Toda falha aparece
 /// aqui dentro: o SnackBar nasce no Scaffold de baixo e ficaria atrás da folha.
 class FolhaDeComentarios extends ConsumerStatefulWidget {
-  const FolhaDeComentarios({super.key, required this.alvo});
+  const FolhaDeComentarios({
+    super.key,
+    required this.alvo,
+    this.emAndamento = false,
+  });
+  final bool emAndamento;
 
   final AtividadeDoDiario alvo;
 
@@ -126,16 +134,18 @@ class _FolhaDeComentariosState extends ConsumerState<FolhaDeComentarios> {
     final tipografia = Tipografia.de(context);
     final comentarios = ref.watch(comentariosProvider(widget.alvo));
     // o total é o do cartão: postar e apagar o acertam por lá
-    final total = ref.watch(
-      diarioProvider(widget.alvo.turmaId).select(
-        (p) =>
-            p.value?.itens
-                .where((i) => i.atividade.id == widget.alvo.atividadeId)
-                .firstOrNull
-                ?.totalDeComentarios ??
-            0,
-      ),
-    );
+    final total = widget.emAndamento
+        ? null
+        : ref.watch(
+            diarioProvider(widget.alvo.turmaId).select(
+              (p) =>
+                  p.value?.itens
+                      .where((i) => i.atividade.id == widget.alvo.atividadeId)
+                      .firstOrNull
+                      ?.totalDeComentarios ??
+                  0,
+            ),
+          );
     final pagina = comentarios.value;
     final podeEnviar = !_enviando && _texto.text.trim().isNotEmpty;
 
@@ -211,7 +221,10 @@ class _FolhaDeComentariosState extends ConsumerState<FolhaDeComentarios> {
             padding: const EdgeInsets.symmetric(
               horizontal: Espacos.margemDaTela,
             ),
-            child: Text('Comentários ($total)', style: tipografia.tituloMedio),
+            child: Text(
+              total == null ? 'Comentários' : 'Comentários ($total)',
+              style: tipografia.tituloMedio,
+            ),
           ),
           Flexible(child: corpo),
           if (_erro != null)

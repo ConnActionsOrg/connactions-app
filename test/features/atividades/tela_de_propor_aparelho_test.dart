@@ -51,6 +51,11 @@ void telaDe(WidgetTester tester, {required double largura, double? fonte}) {
 Future<void> abrirPeloFeed(WidgetTester tester) async {
   await tester.pumpWidget(appDeTeste(api: apiCom(), agora: agora));
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Turma do Domingo'));
+  await tester.tap(find.text('Turma do Domingo'));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Propor atividade'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Propor atividade'));
   await tester.pumpAndSettle();
   expect(find.byType(TelaDePropor), findsOneWidget);
@@ -114,6 +119,11 @@ void main() {
           agora: agora,
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Turma do Domingo'));
+      await tester.tap(find.text('Turma do Domingo'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Propor atividade'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Propor atividade'));
       await tester.pumpAndSettle();

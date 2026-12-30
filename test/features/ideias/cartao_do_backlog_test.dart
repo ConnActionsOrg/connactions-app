@@ -40,6 +40,10 @@ Future<void> abrirFeed(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(appDeTeste(api: api));
   await tester.pumpAndSettle();
+  if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Turma do Domingo'));
+    await tester.pumpAndSettle();
+  }
 }
 
 Finder cartao() => find.text('Backlog de ideias');

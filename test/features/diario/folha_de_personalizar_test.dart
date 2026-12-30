@@ -51,7 +51,11 @@ void main() {
       appDeTeste(api: api, agora: DateTime.utc(2026, 10, 20, 12)),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Diário'));
+    await tester.tap(find.text('Diários'));
+    await tester.pumpAndSettle();
+    if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Turma do Domingo'));
+    }
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Personalizar o diário'));
     await tester.pumpAndSettle();
@@ -70,7 +74,11 @@ void main() {
       appDeTeste(api: apiCom(), agora: DateTime.utc(2026, 10, 20, 12)),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Diário'));
+    await tester.tap(find.text('Diários'));
+    await tester.pumpAndSettle();
+    if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Turma do Domingo'));
+    }
     await tester.pumpAndSettle();
 
     expect(find.byType(CartaoDaCapa), findsOneWidget);

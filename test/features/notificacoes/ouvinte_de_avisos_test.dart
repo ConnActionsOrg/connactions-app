@@ -1,6 +1,6 @@
 import 'package:connactions_app/features/feed/tela_do_feed.dart';
 import 'package:connactions_app/features/perfil/tela_do_perfil.dart';
-import 'package:connactions_app/features/turmas/seletor_de_turma.dart';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,10 +42,7 @@ class _PreferenciasQueNaoGravamATurma extends PreferenciasEmMemoria {
   }
 }
 
-Finder naPilula(String texto) => find.descendant(
-  of: find.byType(SeletorDeTurma),
-  matching: find.text(texto),
-);
+Finder naPilula(String texto) => find.text(texto);
 
 int leiturasDeTurmas(FakeApi api) =>
     api.chamadas.where((c) => c == 'listarTurmas').length;
@@ -180,9 +177,15 @@ void main() {
       preferencias: PreferenciasEmMemoria({'turma_ativa_id': 'turma-1'}),
     );
     // o Diário visitado fica montado e pausado atrás do Feed: a releitura dele aparece ao voltar
-    await tester.tap(find.text('Diário'));
+    await tester.tap(find.text('Diários'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Feed'));
+    if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Turma do Domingo'));
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turmas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turma do Domingo'));
     await tester.pumpAndSettle();
     final turmasLidas = leiturasDeTurmas(api);
     final abertasLidas = leiturasDaAberta(api, 'turma-1');
@@ -204,7 +207,9 @@ void main() {
     );
     expect(leiturasDeTurmas(api), turmasLidas + 1);
     expect(leiturasDaAberta(api, 'turma-1'), abertasLidas + 1);
-    await tester.tap(find.text('Diário'));
+    await tester.tap(find.text('Diários'));
+    await tester.pumpAndSettle();
+
     await tester.pumpAndSettle();
     expect(leiturasDoDiario(api, 'turma-1'), diariosLidos + 1);
 

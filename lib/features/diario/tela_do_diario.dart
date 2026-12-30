@@ -15,10 +15,10 @@ import '../../design/medidas.dart';
 import '../../design/widgets/aviso.dart';
 import '../../design/widgets/botao_carregar_mais.dart';
 import '../../design/widgets/cabecalho.dart';
-import '../../design/widgets/abertura_de_secao.dart';
+
 import '../../design/widgets/estado_de_erro.dart';
 import '../../design/widgets/estado_vazio.dart';
-import '../turmas/seletor_de_turma.dart';
+
 import '../turmas/turmas.dart';
 import 'cartao_da_capa.dart';
 import 'cartao_do_diario.dart';
@@ -26,15 +26,17 @@ import 'diario.dart';
 import 'folha_de_comentarios.dart';
 import 'folha_de_personalizar.dart';
 
-/// O Diário é por turma: a mesma pílula do Feed escolhe qual. Lista as encerradas, página a página.
 class TelaDoDiario extends ConsumerWidget {
-  const TelaDoDiario({super.key});
+  const TelaDoDiario({super.key, this.id});
+  final String? id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final turma = ref.watch(turmaAtivaProvider);
+    final turma = id == null
+        ? ref.watch(turmaAtivaProvider)
+        : ref.watch(turmasProvider).value?.where((t) => t.id == id).firstOrNull;
     return Scaffold(
-      appBar: const Cabecalho(),
+      appBar: Cabecalho(titulo: turma?.nome),
       body: turma == null
           ? const EstadoVazio(
               icone: Symbols.auto_stories,
@@ -44,6 +46,17 @@ class TelaDoDiario extends ConsumerWidget {
           : _ComTurma(turma: turma),
     );
   }
+}
+
+String _mes(BuildContext context, DateTime? data) => data == null
+    ? ''
+    : MaterialLocalizations.of(context).formatMonthYear(data.toLocal());
+bool _aniversario(DateTime? data, DateTime agora) {
+  final d = data?.toLocal();
+  return d != null &&
+      d.year == agora.year - 1 &&
+      d.month == agora.month &&
+      d.day == agora.day;
 }
 
 class _ComTurma extends ConsumerWidget {
@@ -96,7 +109,22 @@ class _ComTurma extends ConsumerWidget {
       ];
     } else {
       corpo = [
-        for (final item in itens) ...[
+        for (final (i, item) in itens.indexed) ...[
+          if (i == 0 ||
+              _mes(context, itens[i - 1].atividade.encerradaEm) !=
+                  _mes(context, item.atividade.encerradaEm))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text(
+                _mes(context, item.atividade.encerradaEm),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+          if (_aniversario(item.atividade.encerradaEm, agora))
+            const ListTile(
+              leading: Icon(Icons.history),
+              title: Text('Neste dia, há um ano'),
+            ),
           CartaoDoDiario(
             item: item,
             meuId: ref.watch(perfilAtualProvider).value?.id,
@@ -143,12 +171,6 @@ class _ComTurma extends ConsumerWidget {
           Espacos.xl,
         ),
         children: [
-          const AberturaDeSecao(
-            titulo: 'O que a gente\nviveu junto.',
-            descricao: 'Memórias que merecem ficar.',
-          ),
-          const SeletorDeTurma(),
-          const SizedBox(height: Espacos.xl),
           if (capa != null) ...[
             CartaoDaCapa(
               capa: capa,

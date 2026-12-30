@@ -34,18 +34,18 @@ import '../ideias/ideias.dart';
 import '../notificacoes/cartao_de_permissao.dart';
 import '../turmas/convite.dart';
 import '../turmas/detalhe_da_turma.dart';
-import '../turmas/seletor_de_turma.dart';
+import '../turmas/painel.dart';
+import '../diario/folha_de_comentarios.dart';
 import '../turmas/turmas.dart';
 
-/// O Feed é a turma ativa. Sem turmas, convida a criar ou entrar; com turma e sem atividade, diz de
-/// quem é a vez; com atividade aberta, mostra a rodada, os registros e a ação de quem está olhando.
 class TelaDoFeed extends ConsumerWidget {
-  const TelaDoFeed({super.key});
+  const TelaDoFeed({super.key, this.id});
+  final String? id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final turmas = ref.watch(turmasProvider);
-    final ativa = ref.watch(turmaAtivaProvider);
+    final ativa = turmas.value?.where((t) => t.id == id).firstOrNull;
     final lista = turmas.value;
     final erro = turmas.error;
     final Widget corpo;
@@ -60,12 +60,26 @@ class TelaDoFeed extends ConsumerWidget {
       );
     } else if (lista == null) {
       corpo = const Center(child: CircularProgressIndicator());
-    } else if (ativa == null) {
+    } else if (lista.isEmpty) {
       corpo = const _SemTurmas();
     } else {
-      corpo = _ComTurma(turma: ativa);
+      corpo = ativa == null ? Painel(turmas: lista) : _ComTurma(turma: ativa);
     }
-    return Scaffold(appBar: const Cabecalho(), body: corpo);
+    return Scaffold(
+      appBar: ativa == null
+          ? const Cabecalho(acoes: [AtalhoPerfil()])
+          : Cabecalho(
+              titulo: ativa.nome,
+              acoes: [
+                IconButton(
+                  tooltip: 'Dados da turma',
+                  icon: const Icon(Icons.more_horiz),
+                  onPressed: () => context.push('/turmas/${ativa.id}'),
+                ),
+              ],
+            ),
+      body: corpo,
+    );
   }
 }
 
@@ -136,16 +150,16 @@ class _ComTurma extends ConsumerWidget {
           Espacos.xl,
         ),
         children: [
-          const AberturaDeSecao(
-            titulo: 'Bora fazer\nalgo juntos?',
-            descricao: 'Um novo momento para a sua turma.',
-          ),
-          const SeletorDeTurma(),
+          CabecaDaTurma(turma: turma),
           const SizedBox(height: Espacos.md),
           // só aqui, com turma: antes da primeira não há vez de ninguém para avisar
           const CartaoDePermissao(),
-          ..._miolo(ref, aberta, euId, agora),
+          ..._miolo(context, ref, aberta, euId, agora),
           const SizedBox(height: Espacos.md),
+          if (aberta.hasValue &&
+              aberta.value == null &&
+              turma.totalDeMembros > 1)
+            _ProximaVez(turma),
           CartaoDoBacklog(turmaId: turma.id),
           const SizedBox(height: Espacos.md),
           _CartaoDosMembros(turma: turma),
@@ -155,6 +169,7 @@ class _ComTurma extends ConsumerWidget {
   }
 
   List<Widget> _miolo(
+    BuildContext context,
     WidgetRef ref,
     AsyncValue<Atividade?> aberta,
     String? euId,
@@ -197,6 +212,17 @@ class _ComTurma extends ConsumerWidget {
         rodape: souProponente ? _BotaoEncerrar(turmaId: turma.id) : null,
       ),
       const SizedBox(height: Espacos.lg),
+      OutlinedButton.icon(
+        onPressed: () => mostrarFolhaDeComentarios(
+          context,
+          turmaId: turma.id,
+          atividadeId: atividade.id,
+          emAndamento: true,
+        ),
+        icon: const Icon(Icons.chat_bubble_outline_rounded),
+        label: const Text('Comentar desafio'),
+      ),
+      const SizedBox(height: Espacos.md),
       _Registros(atividade: atividade, euId: euId, agora: agora),
       const SizedBox(height: Espacos.md),
       _AcaoDeRegistro(atividade: atividade, euId: euId),
@@ -539,6 +565,35 @@ class _BotaoEncerrar extends ConsumerWidget {
       label: const Text('Encerrar atividade'),
     ),
   );
+}
+
+class _ProximaVez extends ConsumerWidget {
+  const _ProximaVez(this.turma);
+  final Turma turma;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final membros =
+        ref.watch(turmaDetalheProvider(turma.id)).value?.membros ?? [];
+    final i = membros.indexWhere((m) => m.pessoa.id == turma.vezDe.id);
+    if (i < 0 || membros.length < 2) return const SizedBox.shrink();
+    final pessoa = membros[(i + 1) % membros.length].pessoa;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        tileColor: Cores.de(context).superficieBaixa,
+        leading: Avatar(
+          nome: pessoa.nome,
+          fotoUrl: pessoa.fotoUrl,
+          tamanho: 42,
+        ),
+        title: Text(pessoa.nome),
+        subtitle: const Text('A seguir no rodízio'),
+        trailing: const Icon(Icons.arrow_forward_rounded),
+        onTap: () => context.push('/turmas/${turma.id}'),
+      ),
+    );
+  }
 }
 
 class _CartaoDosMembros extends ConsumerWidget {

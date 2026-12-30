@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:connactions_app/app/autenticador.dart';
 import 'package:connactions_app/features/entrada/tela_de_abertura.dart';
 import 'package:connactions_app/features/feed/tela_do_feed.dart';
-import 'package:connactions_app/features/turmas/seletor_de_turma.dart';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,13 +69,7 @@ void main() {
 
       expect(soltos, isEmpty);
       expect(find.byType(TelaDoFeed), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(SeletorDeTurma),
-          matching: find.text('Cozinha & Prosa'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Cozinha & Prosa'), findsOneWidget);
       expect(preferencias.valores['turma_ativa_id'], 'turma-2');
     },
   );

@@ -62,6 +62,10 @@ Future<void> abrirFeed(
     appDeTeste(api: api, agora: agora, seletorDeFoto: seletor),
   );
   await tester.pumpAndSettle();
+  if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Turma do Domingo'));
+    await tester.pumpAndSettle();
+  }
   expect(find.byType(TelaDoFeed), findsOneWidget);
 }
 
@@ -412,6 +416,9 @@ void main() {
       final api = apiCom();
       final segurar = api.segurarObterAberta = Completer<void>();
       await tester.pumpWidget(appDeTeste(api: api, agora: agora));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Turma do Domingo'));
+      await tester.pump(const Duration(milliseconds: 450));
       // sem pumpAndSettle: a leitura está presa e o indicador gira para sempre
       for (var i = 0; i < 20; i++) {
         await tester.pump();

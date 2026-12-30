@@ -42,9 +42,11 @@ class Comentarios extends AsyncNotifier<PaginaDeComentarios>
   Future<void> comentar(String texto) async {
     final atual = await assentado;
     // a folha pode fechar com a chamada em voo; o total do cartão vale mesmo assim
-    final diario = ref.read(diarioProvider(alvo.turmaId).notifier);
+    final diario = ref.exists(diarioProvider(alvo.turmaId))
+        ? ref.read(diarioProvider(alvo.turmaId).notifier)
+        : null;
     final novo = await ref.read(apiProvider).comentar(alvo.atividadeId, texto);
-    diario.ajustarComentarios(alvo.atividadeId, 1);
+    diario?.ajustarComentarios(alvo.atividadeId, 1);
     if (!ref.mounted) return;
     final base = state.value ?? atual;
     if (base.proximo == null) {
@@ -56,9 +58,11 @@ class Comentarios extends AsyncNotifier<PaginaDeComentarios>
 
   Future<void> apagar(String comentarioId) async {
     final atual = await assentado;
-    final diario = ref.read(diarioProvider(alvo.turmaId).notifier);
+    final diario = ref.exists(diarioProvider(alvo.turmaId))
+        ? ref.read(diarioProvider(alvo.turmaId).notifier)
+        : null;
     await ref.read(apiProvider).apagarComentario(comentarioId);
-    diario.ajustarComentarios(alvo.atividadeId, -1);
+    diario?.ajustarComentarios(alvo.atividadeId, -1);
     if (!ref.mounted) return;
     final base = state.value ?? atual;
     state = AsyncData(

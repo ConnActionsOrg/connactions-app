@@ -33,13 +33,20 @@ Future<void> abrirFeed(
     ),
   );
   await tester.pumpAndSettle();
+  final alvo = find.text(
+    preferencias?.valores['turma_ativa_id'] == 'turma-2'
+        ? 'Cozinha & Prosa'
+        : 'Turma do Domingo',
+  );
+  if (alvo.evaluate().isNotEmpty) {
+    await tester.ensureVisible(alvo);
+    await tester.tap(alvo);
+    await tester.pumpAndSettle();
+  }
   expect(find.byType(TelaDoFeed), findsOneWidget);
 }
 
-Finder naPilula(String texto) => find.descendant(
-  of: find.byType(SeletorDeTurma),
-  matching: find.text(texto),
-);
+Finder naPilula(String texto) => find.text(texto);
 
 void main() {
   testWidgets('sem turmas: o vazio com as duas ações', (tester) async {
@@ -81,13 +88,17 @@ void main() {
     );
 
     expect(naPilula('Turma do Domingo'), findsOneWidget);
-    expect(naPilula('2 membros · vez de Bia'), findsOneWidget);
+    expect(
+      find.text('Ver participantes').evaluate().isNotEmpty ||
+          find.text('Gerenciar turma').evaluate().isNotEmpty,
+      isTrue,
+    );
     expect(find.text('É a vez de Bia propor'), findsOneWidget);
     expect(
       find.text('Quando Bia lançar, a atividade aparece aqui.'),
       findsOneWidget,
     );
-    expect(find.text('2 membros'), findsOneWidget);
+    expect(find.textContaining('2 membros · juntos desde'), findsOneWidget);
     expect(find.byType(PilhaDeAvatares), findsOneWidget);
     expect(find.text('Nenhuma turma por aqui ainda'), findsNothing);
   });

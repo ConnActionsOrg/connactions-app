@@ -57,7 +57,11 @@ void main() {
   Future<void> abrirDiario(WidgetTester tester, FakeApi api) async {
     await tester.pumpWidget(appDeTeste(api: api, agora: agora));
     await tester.pumpAndSettle();
-    await tocar(tester, find.text('Diário'));
+    await tocar(tester, find.text('Diários'));
+    await tester.pumpAndSettle();
+    if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Turma do Domingo'));
+    }
     await tester.pumpAndSettle();
   }
 
@@ -98,7 +102,7 @@ void main() {
       tester,
       FakeApi(eu: euDeTeste(), turmas: [turmaDeTeste()]),
     );
-    expect(find.byType(SeletorDeTurma), findsOneWidget);
+    expect(find.byType(TelaDoDiario), findsOneWidget);
     await ver(tester, find.text('O diário da turma começa vazio'));
     expect(find.text('O diário da turma começa vazio'), findsOneWidget);
     expect(
@@ -269,13 +273,17 @@ void main() {
       final segurar = api.segurarListarDiario = Completer<void>();
       await tester.pumpWidget(appDeTeste(api: api, agora: agora));
       await tester.pumpAndSettle();
-      await tocar(tester, find.text('Diário'));
+      await tocar(tester, find.text('Diários'));
+      await tester.pumpAndSettle();
+      if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Turma do Domingo'));
+      }
       // sem pumpAndSettle: a leitura está presa e o indicador gira para sempre
       for (var i = 0; i < 20; i++) {
         await tester.pump();
       }
 
-      expect(find.byType(SeletorDeTurma), findsOneWidget);
+      expect(find.byType(TelaDoDiario), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('O diário da turma começa vazio'), findsNothing);
 

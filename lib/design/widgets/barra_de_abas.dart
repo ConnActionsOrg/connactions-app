@@ -105,12 +105,15 @@ class _Aba extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Espacos.xs),
-            Text(
-              aba.rotulo,
-              textAlign: TextAlign.center,
-              style: tipografia.etiquetaPequena.copyWith(
-                color: cor,
-                fontWeight: ativa ? FontWeight.w700 : FontWeight.w600,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                aba.rotulo,
+                textAlign: TextAlign.center,
+                style: tipografia.etiquetaPequena.copyWith(
+                  color: cor,
+                  fontWeight: ativa ? FontWeight.w700 : FontWeight.w600,
+                ),
               ),
             ),
           ],

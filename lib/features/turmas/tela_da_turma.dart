@@ -53,7 +53,9 @@ class TelaDaTurma extends ConsumerWidget {
     final aberta = ref.watch(atividadeAbertaProvider(id));
     final euId = ref.watch(perfilAtualProvider).value?.id;
     return Scaffold(
-      appBar: Cabecalho(titulo: '${turma.emoji} ${turma.nome}'),
+      appBar: Cabecalho(
+        titulo: turma.administra(euId) ? 'Gerenciar turma' : 'Sobre a turma',
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           try {
@@ -73,6 +75,13 @@ class TelaDaTurma extends ConsumerWidget {
           ),
           children: [
             _Cabeca(turma: turma),
+            if (turma.administra(euId))
+              const Center(
+                child: Chip(
+                  avatar: Icon(Icons.shield_outlined, size: 18),
+                  label: Text('Você é o administrador'),
+                ),
+              ),
             if (turma.adminId != null)
               GestaoTurma(
                 turma: turma,
@@ -339,6 +348,8 @@ class _LinhaDeMembro extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(pessoa.nome, style: tipografia.rotuloTitulo),
+                if (turma.administra(pessoa.id))
+                  Text('Administrador', style: tipografia.etiquetaPequena),
                 Text(
                   criou
                       ? '@${pessoa.handle} · criou a turma'

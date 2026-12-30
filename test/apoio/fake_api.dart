@@ -662,7 +662,9 @@ class FakeApi implements ApiConnactions {
     chamadas.add('listarComentarios:$atividadeId:${apos ?? ''}');
     final falha = falhaAoListarComentarios;
     if (falha != null) throw falha;
-    _encerrada(atividadeId);
+    if (!abertaPor.values.any((a) => a?.id == atividadeId)) {
+      _encerrada(atividadeId);
+    }
     final todos = comentariosPor[atividadeId] ?? const <Comentario>[];
     // o cursor do dublê é o índice de onde a página começa
     final inicio = apos == null ? 0 : int.parse(apos);
@@ -680,7 +682,9 @@ class FakeApi implements ApiConnactions {
     await segurarComentar?.future;
     final falha = falhaAoComentar;
     if (falha != null) throw falha;
-    _encerrada(atividadeId);
+    if (!abertaPor.values.any((a) => a?.id == atividadeId)) {
+      _encerrada(atividadeId);
+    }
     final aparado = texto.trim();
     if (aparado.isEmpty) {
       throw const ErroDaApi(
@@ -1292,6 +1296,8 @@ Turma turmaDeTeste({
   String criadorId = 'usuario-teste',
   String? adminId,
   DateTime? proporAte,
+  String? desafio,
+  DateTime? finalizaEm,
   Pessoa? vezDe,
   int totalDeMembros = 1,
 }) => Turma(
@@ -1302,6 +1308,8 @@ Turma turmaDeTeste({
   criadorId: criadorId,
   adminId: adminId,
   proporAte: proporAte,
+  desafio: desafio,
+  finalizaEm: finalizaEm,
   vezDe: vezDe ?? pessoaDoEu(euDeTeste()),
   totalDeMembros: totalDeMembros,
   criadoEm: DateTime.utc(2026, 9, 15, 12),

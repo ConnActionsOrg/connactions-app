@@ -28,6 +28,10 @@ Future<void> abrirFeed(
     ),
   );
   await tester.pumpAndSettle();
+  if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Turma do Domingo'));
+    await tester.pumpAndSettle();
+  }
   expect(find.byType(TelaDoFeed), findsOneWidget);
 }
 

@@ -68,11 +68,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nenhuma turma por aqui ainda'), findsOneWidget);
 
-    await tester.tap(find.text('Diário'));
+    await tester.tap(find.text('Diários'));
     await tester.pumpAndSettle();
     expect(find.text('O diário começa vazio'), findsOneWidget);
 
-    await tester.tap(find.text('Comunidade'));
+    await tester.tap(find.text('Comunidades'));
     await tester.pumpAndSettle();
     expect(find.text('A comunidade ainda está quieta'), findsOneWidget);
 

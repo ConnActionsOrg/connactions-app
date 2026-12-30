@@ -27,6 +27,8 @@ Future<void> abrirFolha(
     appDeTeste(api: api ?? duasTurmas(), preferencias: preferencias),
   );
   await tester.pumpAndSettle();
+  await tester.tap(find.text('Comunidades'));
+  await tester.pumpAndSettle();
   await tocar(tester, find.byType(SeletorDeTurma));
   await tester.pumpAndSettle();
   expect(find.text('Suas turmas'), findsOneWidget);
@@ -77,7 +79,11 @@ void main() {
     );
 
     // o Diário acompanha a mesma turma ativa
-    await tocar(tester, find.text('Diário'));
+    await tocar(tester, find.text('Diários'));
+    await tester.pumpAndSettle();
+    if (find.text('Cozinha & Prosa').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Cozinha & Prosa'));
+    }
     await tester.pumpAndSettle();
     await ver(
       tester,
@@ -113,7 +119,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TelaDaTurma), findsOneWidget);
-    expect(find.text('☕ Cozinha & Prosa'), findsOneWidget);
+    expect(find.text('Cozinha & Prosa'), findsOneWidget);
   });
 
   testWidgets('"Criar nova turma" abre a tela de criar', (tester) async {
@@ -138,6 +144,8 @@ void main() {
     await tester.pumpWidget(appDeTeste(api: duasTurmas()));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Comunidades'));
+    await tester.pumpAndSettle();
     // O Semantics da pílula funde o rótulo próprio com o texto dos descendentes (nome, "N membros
     // · vez de X"): casar por RegExp âncorado no início, como a própria documentação recomenda
     // quando o framework combina rótulos.

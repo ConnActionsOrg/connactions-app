@@ -53,7 +53,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(appDeTeste(api: api, agora: agora));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Diário'));
+    await tester.tap(find.text('Diários'));
+    await tester.pumpAndSettle();
+    if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Turma do Domingo'));
+    }
     await tester.pumpAndSettle();
   }
 

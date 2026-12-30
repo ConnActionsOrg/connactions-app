@@ -187,16 +187,10 @@ void main() {
       },
     );
 
-    test('comentar e listar na atividade aberta é 409', () async {
+    test('comentar e listar durante a atividade', () async {
       final api = apiCom(aberta: atividadeDeTeste(id: 'aberta'));
-      await expectLater(
-        api.comentar('aberta', 'oi'),
-        erroCom('atividade_aberta'),
-      );
-      await expectLater(
-        api.listarComentarios('aberta'),
-        erroCom('atividade_aberta'),
-      );
+      await api.comentar('aberta', 'oi');
+      expect((await api.listarComentarios('aberta')).itens.single.texto, 'oi');
     });
   });
 

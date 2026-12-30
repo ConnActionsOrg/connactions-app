@@ -98,7 +98,7 @@ void main() {
       ),
     );
 
-    expect(find.text('🌿 Turma do Domingo'), findsOneWidget);
+    expect(find.text('Turma do Domingo'), findsOneWidget);
     expect(find.text('Membros (2)'), findsOneWidget);
     expect(find.text('@marina.d · criou a turma'), findsOneWidget);
     expect(find.text('@bia'), findsOneWidget);

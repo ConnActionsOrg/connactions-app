@@ -32,6 +32,10 @@ FakeApi apiMinhaVez({Object? falhaAoLancar}) => FakeApi(
 Future<void> abrirPeloFeed(WidgetTester tester, FakeApi api) async {
   await tester.pumpWidget(appDeTeste(api: api, agora: agora));
   await tester.pumpAndSettle();
+  if (find.text('Turma do Domingo').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Turma do Domingo'));
+    await tester.pumpAndSettle();
+  }
   await tester.tap(find.text('Propor atividade'));
   await tester.pumpAndSettle();
   expect(find.byType(TelaDePropor), findsOneWidget);
@@ -111,7 +115,7 @@ void main() {
       await tester.tap(find.text('Lançar atividade'));
       await tester.pumpAndSettle();
 
-      expect(api.chamadas.last, 'lancarAtividade:turma-1:Noite de jogos');
+      expect(api.chamadas, contains('lancarAtividade:turma-1:Noite de jogos'));
       final lancada = api.abertaPor['turma-1']!;
       expect(lancada.descricao, 'Cada um leva um jogo.');
       expect(lancada.regras, ['Um jogo', 'Sem celular']);

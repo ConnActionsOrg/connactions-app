@@ -12,6 +12,7 @@ import '../features/diario/tela_do_diario.dart';
 import '../features/entrada/tela_de_abertura.dart';
 import '../features/entrada/tela_de_entrada.dart';
 import '../features/feed/tela_do_feed.dart';
+import '../features/turmas/painel.dart';
 import '../features/ideias/tela_de_nova_ideia.dart';
 import '../features/ideias/tela_do_backlog.dart';
 import '../features/perfil/tela_da_pessoa.dart';
@@ -120,12 +121,30 @@ final roteadorProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/feed', builder: (_, _) => const TelaDoFeed()),
+              GoRoute(
+                path: '/feed',
+                builder: (_, _) => const TelaDoFeed(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, s) => TelaDoFeed(id: s.pathParameters['id']),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/diario', builder: (_, _) => const TelaDoDiario()),
+              GoRoute(
+                path: '/diario',
+                builder: (_, _) => const Estante(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, s) => TelaDoDiario(id: s.pathParameters['id']),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(
@@ -156,9 +175,9 @@ class CascaDeAbas extends StatelessWidget {
   final StatefulNavigationShell shell;
 
   static const abas = [
-    AbaDaBarra(rotulo: 'Feed', icone: Symbols.local_cafe),
-    AbaDaBarra(rotulo: 'Diário', icone: Symbols.auto_stories),
-    AbaDaBarra(rotulo: 'Comunidade', icone: Symbols.groups_2),
+    AbaDaBarra(rotulo: 'Turmas', icone: Symbols.groups),
+    AbaDaBarra(rotulo: 'Diários', icone: Symbols.auto_stories),
+    AbaDaBarra(rotulo: 'Comunidades', icone: Symbols.groups_2),
     AbaDaBarra(rotulo: 'Perfil', icone: Symbols.person),
   ];
 

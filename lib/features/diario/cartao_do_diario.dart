@@ -100,7 +100,7 @@ class CartaoDoDiario extends StatelessWidget {
           const SizedBox(height: Espacos.md),
           if (fotos.isNotEmpty)
             SizedBox(
-              height: 96,
+              height: 154,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: fotos.length,
@@ -123,12 +123,16 @@ class CartaoDoDiario extends StatelessWidget {
                     borderRadius: BorderRadius.circular(Raios.pequeno),
                     child: fotoDaApi(
                       fotos[i].miniaturaUrl,
-                      width: 96,
-                      height: 96,
+                      width: fotos.length == 1
+                          ? MediaQuery.sizeOf(context).width
+                          : 184,
+                      height: 154,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
-                        width: 96,
-                        height: 96,
+                        width: fotos.length == 1
+                            ? MediaQuery.sizeOf(context).width
+                            : 184,
+                        height: 154,
                         color: cores.superficieContainer,
                         alignment: Alignment.center,
                         child: Icon(
