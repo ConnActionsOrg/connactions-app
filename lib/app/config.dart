@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show appFlavor;
 
 abstract final class Config {
   static Uri endereco({required bool release, String valor = apiUrl}) {
@@ -20,7 +20,8 @@ abstract final class Config {
   }
 
   static const online = 'https://connactions-api.onrender.com/v1';
-  static Uri ambiente({bool local = kDebugMode, String valor = apiUrl}) {
+  static const local = appFlavor == 'local';
+  static Uri ambiente({bool local = Config.local, String valor = apiUrl}) {
     final uri = endereco(release: !local, valor: valor);
     if (local
         ? ![
@@ -35,6 +36,6 @@ abstract final class Config {
 
   static const apiUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: kDebugMode ? 'http://127.0.0.1:8090/v1' : online,
+    defaultValue: local ? 'http://127.0.0.1:8090/v1' : online,
   );
 }

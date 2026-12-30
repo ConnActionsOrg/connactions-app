@@ -3,6 +3,10 @@ import 'package:connactions_app/design/widgets/foto_da_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Run usa a API de homologação por padrão', () {
+    expect(Config.local, false);
+    expect(Config.ambiente().toString(), Config.online);
+  });
   test('ambientes não compartilham a API', () {
     const local = 'http://127.0.0.1:8090/v1';
     expect(Config.ambiente(local: true, valor: local).host, '127.0.0.1');

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+import '../../app/config.dart';
 import '../../app/autenticador_firebase.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -98,7 +98,7 @@ class _TelaDeEntradaState extends ConsumerState<TelaDeEntrada> {
                     label: Text(
                       _entrando
                           ? 'Entrando…'
-                          : kDebugMode &&
+                          : Config.local &&
                                 ref.watch(autenticadorProvider)
                                     is AutenticadorFirebase
                           ? 'Entrar no teste local'

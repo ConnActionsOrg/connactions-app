@@ -44,12 +44,18 @@ android {
             }
         }
     }
-    buildTypes {
-        debug { applicationIdSuffix = ".dev" }
-        // O plugin Flutter pode inicializar profile a partir de debug.
-        matching { it.name == "profile" }.configureEach {
-            applicationIdSuffix = ""
+    flavorDimensions += "ambiente"
+    productFlavors {
+        create("homologacao") {
+            dimension = "ambiente"
+            isDefault = true
         }
+        create("local") {
+            dimension = "ambiente"
+            applicationIdSuffix = ".dev"
+        }
+    }
+    buildTypes {
         release {
             signingConfig = signingConfigs.findByName("piloto")
         }
@@ -62,7 +68,7 @@ kotlin {
     }
 }
 
-tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+tasks.matching { it.name.startsWith("pre") && it.name.endsWith("ReleaseBuild") }.configureEach {
     doFirst {
         check(arquivoChave.isFile) { "Configure android/key.properties para assinar a versão de distribuição." }
     }

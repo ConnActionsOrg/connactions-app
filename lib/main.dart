@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'app/privacidade.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,9 +19,13 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final base = Config.ambiente();
   await Firebase.initializeApp(
-    options: kDebugMode ? null : DefaultFirebaseOptions.currentPlatform,
+    options: Config.local ? null : DefaultFirebaseOptions.currentPlatform,
   );
-  if (kDebugMode) {
+  final projeto = Config.local ? 'demo-connactions' : 'connactions-app-prod';
+  if (Firebase.app().options.projectId != projeto) {
+    throw StateError('Firebase incompatível com o ambiente selecionado.');
+  }
+  if (Config.local) {
     await FirebaseAuth.instance.useAuthEmulator(
       base.host,
       9099,
@@ -45,7 +48,7 @@ Future<void> main() async {
         ),
         seletorDeFotoProvider.overrideWithValue(SeletorDeFotoDoAparelho()),
         notificadorProvider.overrideWithValue(
-          kDebugMode ? NotificadorLocal() : NotificadorFirebase(),
+          Config.local ? NotificadorLocal() : NotificadorFirebase(),
         ),
       ],
       child: const PortaDeTermos(child: AppConnactions()),

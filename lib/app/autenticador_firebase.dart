@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'config.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'autenticador.dart';
@@ -47,7 +48,7 @@ class AutenticadorFirebase implements Autenticador {
   Future<void> entrarComGoogle() async {
     // Toda falha vira ErroDeLogin: a tela conhece só esta interface, nunca tipos do Firebase/Google.
     try {
-      if (kDebugMode) {
+      if (Config.local) {
         await _auth.signInAnonymously();
         return;
       }
@@ -84,7 +85,7 @@ class AutenticadorFirebase implements Autenticador {
 
   @override
   Future<void> sair() async {
-    if (kDebugMode) return _auth.signOut();
+    if (Config.local) return _auth.signOut();
     // A sessão do app é a do Firebase; o Google é melhor esforço.
     try {
       await _garantirGoogle();
