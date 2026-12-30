@@ -11,6 +11,7 @@ import 'modelos/atividade_feita.dart';
 import 'modelos/capa_do_diario.dart';
 import 'modelos/comentario.dart';
 import 'modelos/eu.dart';
+import 'modelos/feedback.dart';
 import 'modelos/foto_para_enviar.dart';
 import 'modelos/ideia.dart';
 import 'modelos/pagina_da_comunidade.dart';
@@ -26,6 +27,34 @@ typedef ObterToken = Future<String?> Function();
 
 /// Cliente HTTP da API. Anexa o ID token do Firebase e traduz o envelope de erro do contrato.
 class ApiHttp implements ApiConnactions {
+  @override
+  Future<bool> podeLerFeedbacks() async =>
+      (await _enviar('GET', '/feedbacks/acesso'))['dev'] == true;
+  @override
+  Future<void> enviarFeedback(String tipo, String tela, String mensagem) async {
+    await _enviar(
+      'POST',
+      '/feedbacks',
+      corpo: {'tipo': tipo, 'tela': tela, 'mensagem': mensagem},
+    );
+  }
+
+  @override
+  Future<PaginaFeedback> listarFeedbacks({int? antes}) async {
+    final j = await _enviar(
+      'GET',
+      '/feedbacks',
+      consulta: antes == null ? null : {'antes': '$antes'},
+    );
+    return (
+      itens: (j['itens'] as List)
+          .cast<Map<String, dynamic>>()
+          .map(Relato.deJson)
+          .toList(),
+      proximo: j['proximo'] as int?,
+    );
+  }
+
   @override
   Future<void> gerirTurma(String id, Map<String, Object?> dados) async {
     await _enviar('PATCH', '/turmas/$id', corpo: dados);

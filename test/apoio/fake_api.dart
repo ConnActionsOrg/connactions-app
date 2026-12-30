@@ -11,6 +11,7 @@ import 'package:connactions_app/api/modelos/atividade_feita.dart';
 import 'package:connactions_app/api/modelos/capa_do_diario.dart';
 import 'package:connactions_app/api/modelos/comentario.dart';
 import 'package:connactions_app/api/modelos/eu.dart';
+import 'package:connactions_app/api/modelos/feedback.dart';
 import 'package:connactions_app/api/modelos/foto_para_enviar.dart';
 import 'package:connactions_app/api/modelos/foto_sem_autor.dart';
 import 'package:connactions_app/api/modelos/ideia.dart';
@@ -25,6 +26,32 @@ import 'package:connactions_app/api/modelos/turma.dart';
 
 /// Dublê da API em memória. Registra as chamadas para os testes afirmarem o que o app pediu.
 class FakeApi implements ApiConnactions {
+  bool dev = false;
+  final relatos = <Relato>[];
+  @override
+  Future<bool> podeLerFeedbacks() async => dev;
+  @override
+  Future<void> enviarFeedback(String tipo, String tela, String mensagem) async {
+    relatos.insert(
+      0,
+      Relato(
+        tipo: tipo,
+        tela: tela,
+        mensagem: mensagem,
+        autor: 'marina',
+        data: DateTime.now(),
+      ),
+    );
+  }
+
+  @override
+  Future<PaginaFeedback> listarFeedbacks({int? antes}) async {
+    if (!dev) {
+      throw StateError('Sem acesso');
+    }
+    return (itens: relatos, proximo: null);
+  }
+
   @override
   Future<void> gerirTurma(String id, Map<String, Object?> dados) async {
     chamadas.add('gerirTurma:$id:${dados["acao"]}');

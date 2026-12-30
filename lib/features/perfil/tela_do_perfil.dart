@@ -38,7 +38,16 @@ class TelaDoPerfil extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final perfil = ref.watch(perfilAtualProvider);
     return Scaffold(
-      appBar: const Cabecalho(),
+      appBar: Cabecalho(
+        acoes: [
+          if (perfil.value != null)
+            IconButton(
+              tooltip: 'Enviar feedback',
+              onPressed: () => context.push('/perfil/feedback'),
+              icon: const Icon(Icons.feedback_outlined),
+            ),
+        ],
+      ),
       body: switch (perfil) {
         AsyncData(:final value) when value != null => _Corpo(eu: value),
         // deslogando: o roteador troca a tela em seguida

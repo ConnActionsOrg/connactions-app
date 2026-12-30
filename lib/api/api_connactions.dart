@@ -4,6 +4,7 @@ import 'modelos/atividade_feita.dart';
 import 'modelos/capa_do_diario.dart';
 import 'modelos/comentario.dart';
 import 'modelos/eu.dart';
+import 'modelos/feedback.dart';
 import 'modelos/foto_para_enviar.dart';
 import 'modelos/ideia.dart';
 import 'modelos/pagina_da_comunidade.dart';
@@ -18,6 +19,9 @@ import 'modelos/turma.dart';
 /// Tudo que o app pede à API, uma operação por método. A implementação real fala HTTP; os testes
 /// injetam um FakeApi com a mesma cara.
 abstract class ApiConnactions {
+  Future<bool> podeLerFeedbacks();
+  Future<void> enviarFeedback(String tipo, String tela, String mensagem);
+  Future<PaginaFeedback> listarFeedbacks({int? antes});
   Future<void> gerirTurma(String id, Map<String, Object?> dados);
   Future<void> trocarFotoTurma(String id, FotoParaEnviar foto);
   Future<void> excluirConta(String id);

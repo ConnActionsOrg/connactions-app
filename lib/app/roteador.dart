@@ -20,6 +20,7 @@ import '../features/perfil/tela_de_amigos.dart';
 import '../features/perfil/tela_de_conectar_amigo.dart';
 import '../features/perfil/tela_de_editar_perfil.dart';
 import '../features/perfil/tela_do_perfil.dart';
+import '../features/perfil/feedback.dart';
 import '../features/turmas/tela_da_turma.dart';
 import '../features/turmas/tela_de_entrar_na_turma.dart';
 import '../features/turmas/tela_de_nova_turma.dart';
@@ -95,6 +96,11 @@ final roteadorProvider = Provider<GoRouter>((ref) {
         path: '/turmas/:id',
         parentNavigatorKey: raiz,
         builder: (_, state) => TelaDaTurma(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/perfil/feedback',
+        parentNavigatorKey: raiz,
+        builder: (_, _) => const TelaFeedback(),
       ),
       GoRoute(
         path: '/perfil/editar',
