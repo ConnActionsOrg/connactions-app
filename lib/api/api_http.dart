@@ -26,6 +26,16 @@ typedef ObterToken = Future<String?> Function();
 
 /// Cliente HTTP da API. Anexa o ID token do Firebase e traduz o envelope de erro do contrato.
 class ApiHttp implements ApiConnactions {
+  @override
+  Future<void> gerirTurma(String id, Map<String, Object?> dados) async {
+    await _enviar('PATCH', '/turmas/$id', corpo: dados);
+  }
+
+  @override
+  Future<void> trocarFotoTurma(String id, FotoParaEnviar foto) async {
+    await _enviarMultipart('PUT', '/turmas/$id/foto', foto: foto);
+  }
+
   static const versao = '1';
   Future<bool> termosAceitos() async {
     final dados = await _enviar('GET', '/eu/termos');

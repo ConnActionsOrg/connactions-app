@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../turmas/gestao.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -267,6 +268,7 @@ class _CartaoDaVez extends StatelessWidget {
               ),
             ],
           ),
+          if (!carregando && turma.proporAte != null) PrazoDaVez(turma: turma),
           if (souEu && !carregando) ...[
             const SizedBox(height: Espacos.md),
             FilledButton.icon(

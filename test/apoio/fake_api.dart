@@ -26,6 +26,16 @@ import 'package:connactions_app/api/modelos/turma.dart';
 /// Dublê da API em memória. Registra as chamadas para os testes afirmarem o que o app pediu.
 class FakeApi implements ApiConnactions {
   @override
+  Future<void> gerirTurma(String id, Map<String, Object?> dados) async {
+    chamadas.add('gerirTurma:$id:${dados["acao"]}');
+  }
+
+  @override
+  Future<void> trocarFotoTurma(String id, FotoParaEnviar foto) async {
+    chamadas.add('trocarFotoTurma:$id');
+  }
+
+  @override
   Future<void> excluirConta(String id) async {
     chamadas.add('excluirConta');
   }
@@ -1280,6 +1290,8 @@ Turma turmaDeTeste({
   String emoji = '🌿',
   String codigoConvite = 'ABCD2345',
   String criadorId = 'usuario-teste',
+  String? adminId,
+  DateTime? proporAte,
   Pessoa? vezDe,
   int totalDeMembros = 1,
 }) => Turma(
@@ -1288,6 +1300,8 @@ Turma turmaDeTeste({
   emoji: emoji,
   codigoConvite: codigoConvite,
   criadorId: criadorId,
+  adminId: adminId,
+  proporAte: proporAte,
   vezDe: vezDe ?? pessoaDoEu(euDeTeste()),
   totalDeMembros: totalDeMembros,
   criadoEm: DateTime.utc(2026, 9, 15, 12),

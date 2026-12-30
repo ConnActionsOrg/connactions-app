@@ -31,7 +31,11 @@ class SeletorDeTurma extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
             child: Row(
               children: [
-                DiscoDeEmoji(emoji: turma.emoji, tamanho: 36),
+                DiscoDeEmoji(
+                  emoji: turma.emoji,
+                  fotoUrl: turma.fotoUrl,
+                  tamanho: 36,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

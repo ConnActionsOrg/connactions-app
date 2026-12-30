@@ -131,7 +131,11 @@ class CartaoDeTurma extends StatelessWidget {
           padding: const EdgeInsets.all(Espacos.md),
           child: Row(
             children: [
-              DiscoDeEmoji(emoji: turma.emoji, tamanho: 48),
+              DiscoDeEmoji(
+                emoji: turma.emoji,
+                fotoUrl: turma.fotoUrl,
+                tamanho: 48,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

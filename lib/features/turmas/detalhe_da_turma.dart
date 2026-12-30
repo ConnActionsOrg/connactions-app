@@ -20,6 +20,13 @@ class DetalheDaTurma extends AsyncNotifier<TurmaDetalhe>
     final detalhe = await ref.read(apiProvider).embaralharOrdem(id);
     if (ref.mounted) state = AsyncData(detalhe);
   }
+
+  void atualizarResumo(Turma turma) {
+    final atual = state.value;
+    if (atual != null) {
+      state = AsyncData(TurmaDetalhe(turma: turma, membros: atual.membros));
+    }
+  }
 }
 
 final turmaDetalheProvider = AsyncNotifierProvider.autoDispose

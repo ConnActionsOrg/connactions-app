@@ -21,6 +21,7 @@ import '../../design/widgets/estado_vazio.dart';
 import '../../design/widgets/etiqueta.dart';
 import '../atividades/atividade_aberta.dart';
 import 'convite.dart';
+import 'gestao.dart';
 import 'detalhe_da_turma.dart';
 import 'turmas.dart';
 
@@ -34,8 +35,8 @@ class TelaDaTurma extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final turmas = ref.watch(turmasProvider);
-    final turma = turmas.value?.where((t) => t.id == id).firstOrNull;
-    if (turma == null) {
+    final resumo = turmas.value?.where((t) => t.id == id).firstOrNull;
+    if (resumo == null) {
       return turmas.isLoading && !turmas.hasValue
           ? const Scaffold(
               appBar: Cabecalho(titulo: 'Turma'),
@@ -45,6 +46,7 @@ class TelaDaTurma extends ConsumerWidget {
     }
     final detalhe = ref.watch(turmaDetalheProvider(id));
     final erro = detalhe.error;
+    final turma = detalhe.value?.turma ?? resumo;
     if (erro is ErroDaApi && (erro.semAcesso || erro.naoEncontrado)) {
       return const _ForaDaTurma();
     }
@@ -55,6 +57,7 @@ class TelaDaTurma extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           try {
+            invalidarRodada(ref.invalidate, id);
             ref.invalidate(turmaDetalheProvider(id));
             await ref.read(turmaDetalheProvider(id).future);
           } catch (e) {
@@ -70,6 +73,13 @@ class TelaDaTurma extends ConsumerWidget {
           ),
           children: [
             _Cabeca(turma: turma),
+            if (turma.adminId != null)
+              GestaoTurma(
+                turma: turma,
+                admin: turma.administra(euId),
+                aberta: aberta.value,
+                carregando: !aberta.hasValue,
+              ),
             const SizedBox(height: Espacos.lg),
             _CartaoDoConvite(turma: turma),
             const SizedBox(height: Espacos.lg),
@@ -124,7 +134,7 @@ class _Cabeca extends StatelessWidget {
     final tipografia = Tipografia.de(context);
     return Column(
       children: [
-        DiscoDeEmoji(emoji: turma.emoji, tamanho: 72),
+        DiscoDeEmoji(emoji: turma.emoji, fotoUrl: turma.fotoUrl, tamanho: 72),
         const SizedBox(height: 12),
         Text(
           turma.nome,
@@ -177,7 +187,12 @@ class _CartaoDoConvite extends ConsumerWidget {
     );
     if (confirmou != true || !context.mounted) return;
     try {
-      await ref.read(turmasProvider.notifier).regenerarConvite(turma.id);
+      final nova = await ref
+          .read(turmasProvider.notifier)
+          .regenerarConvite(turma.id);
+      if (context.mounted) {
+        ref.read(turmaDetalheProvider(turma.id).notifier).atualizarResumo(nova);
+      }
       if (context.mounted) mostrarAviso(context, 'Novo código gerado');
     } catch (e) {
       if (context.mounted) mostrarAviso(context, mensagemDoErro(e));
@@ -236,10 +251,11 @@ class _CartaoDoConvite extends ConsumerWidget {
             icon: const Icon(Symbols.share),
             label: const Text('Compartilhar convite'),
           ),
-          TextButton(
-            onPressed: () => _gerarNovo(context, ref),
-            child: const Text('Gerar novo código'),
-          ),
+          if (turma.administra(ref.watch(perfilAtualProvider).value?.id))
+            TextButton(
+              onPressed: () => _gerarNovo(context, ref),
+              child: const Text('Gerar novo código'),
+            ),
         ],
       ),
     );
@@ -289,7 +305,12 @@ class _Membros extends StatelessWidget {
           ),
         },
         const SizedBox(height: Espacos.md),
-        _BotaoEmbaralhar(turmaId: turmaId, travado: travado),
+        Consumer(
+          builder: (_, ref, _) =>
+              turma.administra(ref.watch(perfilAtualProvider).value?.id)
+              ? _BotaoEmbaralhar(turmaId: turmaId, travado: travado)
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }
@@ -329,6 +350,13 @@ class _LinhaDeMembro extends StatelessWidget {
               ],
             ),
           ),
+          if (turma.adminId == pessoa.id)
+            const Tooltip(
+              message: 'Administrador',
+              child: Icon(Icons.shield_outlined, size: 20),
+            ),
+          if (turma.adminId != null && turma.adminId != pessoa.id)
+            MenuMembro(turma: turma, membro: membro),
           if (pessoa.id == turma.vezDe.id)
             const Etiqueta(texto: 'Vez', tom: TomDaEtiqueta.ambar),
         ],
@@ -337,7 +365,7 @@ class _LinhaDeMembro extends StatelessWidget {
   }
 }
 
-/// Qualquer membro embaralha; embaralhar de novo desfaz, então não há confirmação. Com atividade
+/// O administrador embaralha; embaralhar de novo desfaz, então não há confirmação. Com atividade
 /// aberta a ordem está travada (a API recusaria com ordem_travada).
 class _BotaoEmbaralhar extends ConsumerWidget {
   const _BotaoEmbaralhar({required this.turmaId, required this.travado});
@@ -411,7 +439,14 @@ class _BotaoSair extends ConsumerWidget {
       context: context,
       builder: (contexto) => AlertDialog(
         title: const Text('Sair da turma?'),
-        content: Text(_consequencia),
+        content: Text(
+          _consequencia +
+              (turma.adminId != null &&
+                      euId == turma.adminId &&
+                      turma.totalDeMembros > 1
+                  ? ' A administração passa ao próximo integrante do rodízio.'
+                  : ''),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(contexto, false),

@@ -54,6 +54,39 @@ Future<void> abrirDialogoDeSair(WidgetTester tester) async {
 }
 
 void main() {
+  for (final admin in [false, true]) {
+    testWidgets('permissões e passagem de vez com administrador = $admin', (
+      tester,
+    ) async {
+      final turma = turmaDeTeste(
+        adminId: admin ? eu.id : bia.id,
+        vezDe: admin ? bia : eu,
+        totalDeMembros: 2,
+        proporAte: DateTime.now().add(const Duration(hours: 20)),
+      );
+      final api = FakeApi(
+        eu: euDeTeste(),
+        turmas: [turma],
+        membrosPor: {
+          turma.id: [membroDeTeste(eu, 1), membroDeTeste(bia, 2)],
+        },
+      );
+      await abrir(tester, api: api);
+      expect(find.text('Editar nome'), admin ? findsOneWidget : findsNothing);
+      expect(find.text('Trocar foto'), admin ? findsOneWidget : findsNothing);
+      expect(find.textContaining('Proposta até'), findsOneWidget);
+      final botao = find.text(
+        admin ? 'Passar a vez de ${bia.primeiroNome}' : 'Passar minha vez',
+      );
+      await tester.ensureVisible(botao);
+      await tester.tap(botao);
+      await tester.pumpAndSettle();
+      expect(find.text('Passar a vez?'), findsOneWidget);
+      await tester.tap(find.text('Passar a vez'));
+      await tester.pumpAndSettle();
+      expect(api.chamadas, contains('gerirTurma:turma-1:passar'));
+    });
+  }
   testWidgets('mostra membros por ordem, quem é a vez e quem criou', (
     tester,
   ) async {

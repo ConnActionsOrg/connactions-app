@@ -8,6 +8,9 @@ class Turma {
     required this.emoji,
     required this.codigoConvite,
     required this.criadorId,
+    this.adminId,
+    this.fotoUrl,
+    this.proporAte,
     required this.vezDe,
     required this.totalDeMembros,
     required this.criadoEm,
@@ -19,6 +22,9 @@ class Turma {
     emoji: json['emoji'] as String,
     codigoConvite: json['codigo_convite'] as String,
     criadorId: json['criador_id'] as String,
+    adminId: json['admin_id'] as String?,
+    fotoUrl: json['foto_url'] as String?,
+    proporAte: DateTime.tryParse(json['propor_ate'] as String? ?? ''),
     vezDe: Pessoa.deJson(json['vez_de'] as Map<String, dynamic>),
     totalDeMembros: json['total_de_membros'] as int,
     criadoEm: DateTime.parse(json['criado_em'] as String),
@@ -29,6 +35,9 @@ class Turma {
   final String emoji;
   final String codigoConvite;
   final String criadorId;
+  final String? adminId, fotoUrl;
+  final DateTime? proporAte;
+  bool administra(String? id) => id == (adminId ?? criadorId);
   final Pessoa vezDe;
   final int totalDeMembros;
   final DateTime criadoEm;
@@ -40,6 +49,9 @@ class Turma {
         emoji: emoji,
         codigoConvite: codigoConvite ?? this.codigoConvite,
         criadorId: criadorId,
+        adminId: adminId,
+        fotoUrl: fotoUrl,
+        proporAte: proporAte,
         vezDe: vezDe ?? this.vezDe,
         totalDeMembros: totalDeMembros ?? this.totalDeMembros,
         criadoEm: criadoEm,
