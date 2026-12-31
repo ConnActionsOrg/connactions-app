@@ -8,6 +8,7 @@ import '../../api/modelos/registro.dart';
 import '../../app/assentado.dart';
 import '../../app/dependencias.dart';
 import '../diario/diario.dart';
+import '../diario/competicao.dart';
 import '../ideias/ideias.dart';
 import '../turmas/turmas.dart';
 
@@ -54,12 +55,14 @@ class AtividadeAberta extends AsyncNotifier<Atividade?>
     if (!ref.mounted) return encerramento;
     state = const AsyncData(null);
     ref.invalidate(diarioProvider(turmaId));
+    ref.invalidate(placarProvider(turmaId));
     return encerramento;
   }
 
   Future<Registro> registrar(
     FotoParaEnviar foto,
     String legenda, {
+    List<String> coautores = const [],
     String? atividadeId,
   }) async {
     final api = ref.read(apiProvider);
@@ -74,6 +77,7 @@ class AtividadeAberta extends AsyncNotifier<Atividade?>
       atual.id,
       foto: foto,
       legenda: legenda,
+      coautores: coautores,
     );
     if (ref.mounted) {
       final agora = state.value;

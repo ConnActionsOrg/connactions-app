@@ -10,6 +10,7 @@ import '../../app/sessao.dart';
 import '../../design/widgets/aviso.dart';
 import '../atividades/atividade_aberta.dart';
 import '../diario/diario.dart';
+import '../diario/competicao.dart';
 import '../turmas/turma_ativa.dart';
 
 /// Mora no `builder` do MaterialApp.router: abaixo do ScaffoldMessenger, que mostra o aviso, e
@@ -78,10 +79,15 @@ Future<void> abrirAviso(WidgetRef ref, Aviso aviso) async {
     }
   }
   if (!ref.context.mounted || ref.read(contaProvider).value == null) return;
-  roteador.go('/feed/${aviso.turmaId}');
+  if (aviso.tipo == 'votacao' || aviso.tipo == 'resultado') {
+    roteador.go('/diario/${aviso.turmaId}');
+  } else {
+    roteador.go('/feed/${aviso.turmaId}');
+  }
 }
 
 void _reler(WidgetRef ref, String turmaId) {
   invalidarRodada(ref.invalidate, turmaId);
   ref.invalidate(diarioProvider(turmaId));
+  ref.invalidate(placarProvider(turmaId));
 }

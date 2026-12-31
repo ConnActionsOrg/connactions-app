@@ -11,6 +11,7 @@ class FotoParaVer {
     required this.legenda,
     this.id,
     this.autor,
+    this.coautores = const [],
     this.postadaEm,
   });
 
@@ -19,6 +20,7 @@ class FotoParaVer {
     legenda: registro.legenda,
     id: registro.id,
     autor: registro.autor,
+    coautores: registro.coautores,
     postadaEm: registro.criadoEm,
   );
 
@@ -29,5 +31,6 @@ class FotoParaVer {
   final String legenda;
   final String? id;
   final Pessoa? autor;
+  final List<Pessoa> coautores;
   final DateTime? postadaEm;
 }

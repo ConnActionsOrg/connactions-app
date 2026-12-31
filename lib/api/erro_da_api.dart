@@ -21,7 +21,6 @@ class ErroDaApi implements Exception {
   bool get atividadeEncerrada => codigo == 'atividade_encerrada';
   bool get jaRegistrou => codigo == 'ja_registrou';
   bool get limiteDeFotos => codigo == 'limite_de_fotos';
-  bool get soOProponenteRegistra => codigo == 'so_o_proponente_registra';
   bool get ordemTravada => codigo == 'ordem_travada';
   bool get fotoInvalida => codigo == 'foto_invalida';
   bool get backlogCheio => codigo == 'backlog_cheio';

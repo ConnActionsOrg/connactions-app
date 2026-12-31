@@ -11,7 +11,6 @@ void main() {
     expect(erro(409, 'atividade_encerrada').atividadeEncerrada, isTrue);
     expect(erro(409, 'ja_registrou').jaRegistrou, isTrue);
     expect(erro(409, 'limite_de_fotos').limiteDeFotos, isTrue);
-    expect(erro(409, 'so_o_proponente_registra').soOProponenteRegistra, isTrue);
     expect(erro(409, 'ordem_travada').ordemTravada, isTrue);
     expect(erro(422, 'foto_invalida').fotoInvalida, isTrue);
     expect(erro(422, 'foto_invalida').conflito, isFalse);

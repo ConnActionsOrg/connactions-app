@@ -26,6 +26,18 @@ import 'package:connactions_app/api/modelos/turma.dart';
 
 /// Dublê da API em memória. Registra as chamadas para os testes afirmarem o que o app pediu.
 class FakeApi implements ApiConnactions {
+  @override
+  Future<Map<String, dynamic>> ranking(String turma) async => {
+    'agora': DateTime.now().toIso8601String(),
+    'mes': '2026-10',
+    'extrato': [],
+    'rodadas': [],
+  };
+  @override
+  Future<void> votar(String atividade, String registro) async {
+    chamadas.add('votar:$atividade:$registro');
+  }
+
   bool dev = false;
   final relatos = <Relato>[];
   @override
@@ -482,6 +494,7 @@ class FakeApi implements ApiConnactions {
   @override
   Future<Registro> registrar(
     String atividadeId, {
+    List<String> coautores = const [],
     required FotoParaEnviar foto,
     String legenda = '',
   }) async {
@@ -493,11 +506,11 @@ class FakeApi implements ApiConnactions {
     final eu = _eu!;
     switch (atividade.formato) {
       case FormatoDeAtividade.grupo:
-        if (atividade.proponente.id != eu.id) {
+        if (coautores.isEmpty) {
           throw const ErroDaApi(
-            status: 409,
-            codigo: 'so_o_proponente_registra',
-            mensagem: 'Em atividade em grupo, só quem propôs posta as fotos.',
+            status: 422,
+            codigo: 'dados_invalidos',
+            mensagem: 'Selecione quem participou com você.',
           );
         }
         if (atividade.registros.length >= 10) {
@@ -520,6 +533,10 @@ class FakeApi implements ApiConnactions {
     _registrados++;
     final registro = Registro(
       id: 'reg-$_registrados',
+      coautores: [
+        for (final m in membrosPor[turmaId] ?? <Membro>[])
+          if (coautores.contains(m.pessoa.id)) m.pessoa,
+      ],
       autor: pessoaDoEu(eu),
       fotoUrl: 'http://midia.local/midia/registros/reg-$_registrados.jpg',
       miniaturaUrl:

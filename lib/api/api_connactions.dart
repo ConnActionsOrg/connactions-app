@@ -19,6 +19,8 @@ import 'modelos/turma.dart';
 /// Tudo que o app pede à API, uma operação por método. A implementação real fala HTTP; os testes
 /// injetam um FakeApi com a mesma cara.
 abstract class ApiConnactions {
+  Future<Map<String, dynamic>> ranking(String turma);
+  Future<void> votar(String atividade, String registro);
   Future<bool> podeLerFeedbacks();
   Future<void> enviarFeedback(String tipo, String tela, String mensagem);
   Future<PaginaFeedback> listarFeedbacks({int? antes});
@@ -66,6 +68,7 @@ abstract class ApiConnactions {
   /// POST /atividades/{id}/registros (multipart). 409 pelas regras de formato, 422 `foto_invalida`.
   Future<Registro> registrar(
     String atividadeId, {
+    List<String> coautores = const [],
     required FotoParaEnviar foto,
     String legenda = '',
   });

@@ -236,7 +236,7 @@ class _Rodape extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                autor.nome,
+                [autor, ...foto.coautores].map((p) => p.nome).join(' · '),
                 style: tipografia.rotuloTitulo.copyWith(
                   color: cores.sobreSuperficieInversa,
                 ),

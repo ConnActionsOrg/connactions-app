@@ -23,6 +23,7 @@ import '../turmas/turmas.dart';
 import 'cartao_da_capa.dart';
 import 'cartao_do_diario.dart';
 import 'diario.dart';
+import 'competicao.dart';
 import 'folha_de_comentarios.dart';
 import 'folha_de_personalizar.dart';
 
@@ -84,6 +85,8 @@ class _ComTurma extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pagina = ref.watch(diarioProvider(turma.id));
+    final competicao = turma.competitiva || turma.temCompeticao;
+    final placar = competicao ? ref.watch(placarProvider(turma.id)) : null;
     final agora = ref.watch(relogioProvider)();
     final itens = pagina.value?.itens;
     final capa = pagina.value?.capa;
@@ -127,11 +130,13 @@ class _ComTurma extends ConsumerWidget {
             ),
           CartaoDoDiario(
             item: item,
+            competicao: placar?.value?.rodadas[item.atividade.id],
             meuId: ref.watch(perfilAtualProvider).value?.id,
             apagar: (id) async {
               await ref.read(apiProvider).apagarRegistro(id);
               if (context.mounted) {
                 ref.invalidate(diarioProvider(turma.id));
+                ref.invalidate(placarProvider(turma.id));
                 ref.invalidate(atividadesFeitasProvider);
                 ref.invalidate(comunidadeProvider);
               }
@@ -157,7 +162,9 @@ class _ComTurma extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         try {
+          ref.invalidate(turmasProvider);
           ref.invalidate(diarioProvider(turma.id));
+          ref.invalidate(placarProvider(turma.id));
           await ref.read(diarioProvider(turma.id).future);
         } catch (e) {
           if (context.mounted) mostrarAviso(context, mensagemDoErro(e));
@@ -180,6 +187,7 @@ class _ComTurma extends ConsumerWidget {
             ),
             const SizedBox(height: Espacos.xl),
           ],
+          if (placar != null) PainelRanking(turma: turma.id, dados: placar),
           ...corpo,
         ],
       ),

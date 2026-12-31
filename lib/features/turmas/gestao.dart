@@ -318,6 +318,31 @@ class GestaoTurma extends ConsumerWidget {
               ),
             ],
           ),
+        if (admin)
+          SwitchListTile.adaptive(
+            secondary: const Icon(Icons.emoji_events_outlined),
+            title: const Text('Modo competitivo'),
+            subtitle: const Text(
+              'Ativa votação e ranking no Diário a partir do próximo desafio.',
+            ),
+            value: turma.competitiva,
+            onChanged: (ativo) async {
+              if (await _confirmar(
+                    context,
+                    ativo ? 'Ativar competição?' : 'Voltar ao modo casual?',
+                    ativo
+                        ? 'Nos próximos desafios, a turma terá 24 horas para votar na foto favorita. Cada mês tem seu próprio ranking.'
+                        : 'A mudança vale para os próximos desafios. Votações e resultados anteriores serão preservados.',
+                    ativo ? 'Ativar' : 'Voltar ao casual',
+                  ) &&
+                  context.mounted) {
+                await _alterar(context, ref, turma, {
+                  'acao': 'competicao',
+                  'competitiva': ativo,
+                }, ativo ? 'Competição ativada!' : 'Modo casual ativado.');
+              }
+            },
+          ),
         if (!carregando && a == null) PrazoDaVez(turma: turma),
         if (admin &&
             a != null &&

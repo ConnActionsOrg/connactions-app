@@ -431,7 +431,7 @@ class _Registros extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(width: Espacos.sm),
               itemBuilder: (_, i) => CartaoDeRegistro(
                 registro: registros[i],
-                meu: registros[i].autor.id == euId,
+                meu: registros[i].participantes.any((p) => p.id == euId),
                 aoTocar: () => mostrarVisualizadorDeFotos(
                   context,
                   fotos: [for (final r in registros) FotoParaVer.doRegistro(r)],
@@ -462,7 +462,6 @@ class _AcaoDeRegistro extends ConsumerWidget {
     final tipografia = Tipografia.de(context);
     final id = euId;
     final meu = id == null ? null : atividade.registroDe(id);
-    final souProponente = atividade.proponente.id == euId;
     final total = atividade.registros.length;
 
     Widget linha(String texto) => Text(
@@ -484,9 +483,7 @@ class _AcaoDeRegistro extends ConsumerWidget {
         meu == null
             ? botao('Adicionar meu registro')
             : linha('Você já postou o seu registro.'),
-      FormatoDeAtividade.grupo when !souProponente => linha(
-        'Só quem propôs posta as fotos desta atividade.',
-      ),
+
       FormatoDeAtividade.grupo when total >= 10 => linha(
         'Esta atividade já tem as 10 fotos.',
       ),

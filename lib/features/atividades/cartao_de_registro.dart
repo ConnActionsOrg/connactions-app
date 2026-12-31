@@ -61,29 +61,39 @@ class CartaoDeRegistro extends StatelessWidget {
                     ),
                     Positioned(
                       left: Espacos.sm,
+                      right: meu ? 54 : Espacos.sm,
+
                       top: Espacos.sm,
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
-                        decoration: BoxDecoration(
-                          color: cores.superficieMaisBaixa.withValues(
-                            alpha: 0.85,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+                          decoration: BoxDecoration(
+                            color: cores.superficieMaisBaixa.withValues(
+                              alpha: 0.85,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
                           ),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Avatar(
-                              nome: registro.autor.nome,
-                              fotoUrl: registro.autor.fotoUrl,
-                              tamanho: 20,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              registro.autor.primeiroNome,
-                              style: tipografia.etiquetaPequena,
-                            ),
-                          ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Avatar(
+                                nome: registro.autor.nome,
+                                fotoUrl: registro.autor.fotoUrl,
+                                tamanho: 20,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  registro.participantes
+                                      .map((p) => p.primeiroNome)
+                                      .join(' · '),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tipografia.etiquetaPequena,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

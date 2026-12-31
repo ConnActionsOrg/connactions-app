@@ -354,7 +354,7 @@ class _TelaDeProporState extends ConsumerState<TelaDePropor> {
                       child: _Opcao(
                         icone: Symbols.groups,
                         titulo: 'Em grupo',
-                        subtitulo: 'Todos juntos ao mesmo tempo',
+                        subtitulo: 'Marque quem fez com você',
                         selecionada: _formato == FormatoDeAtividade.grupo,
                         aoTocar: () =>
                             setState(() => _formato = FormatoDeAtividade.grupo),

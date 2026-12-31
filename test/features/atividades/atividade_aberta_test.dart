@@ -409,6 +409,7 @@ class _ApiComGancho extends FakeApi {
   @override
   Future<Registro> registrar(
     String atividadeId, {
+    List<String> coautores = const [],
     required FotoParaEnviar foto,
     String legenda = '',
   }) async {
@@ -416,6 +417,7 @@ class _ApiComGancho extends FakeApi {
       atividadeId,
       foto: foto,
       legenda: legenda,
+      coautores: coautores,
     );
     await depoisDeRegistrar?.call();
     return registro;

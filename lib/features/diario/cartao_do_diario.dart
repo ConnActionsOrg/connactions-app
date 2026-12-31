@@ -1,3 +1,4 @@
+import 'competicao.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -20,6 +21,7 @@ class CartaoDoDiario extends StatelessWidget {
   const CartaoDoDiario({
     super.key,
     required this.item,
+    this.competicao,
     this.meuId,
     this.apagar,
     required this.agora,
@@ -29,6 +31,7 @@ class CartaoDoDiario extends StatelessWidget {
   });
 
   final ItemDoDiario item;
+  final RodadaCompetitiva? competicao;
   final String? meuId;
   final Future<void> Function(String)? apagar;
   final DateTime agora;
@@ -98,6 +101,8 @@ class CartaoDoDiario extends StatelessWidget {
             ),
           ],
           const SizedBox(height: Espacos.md),
+          if (competicao != null)
+            Votacao(atividade: atividade, rodada: competicao!, eu: meuId),
           if (fotos.isNotEmpty)
             SizedBox(
               height: 154,

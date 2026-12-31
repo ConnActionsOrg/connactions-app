@@ -15,6 +15,9 @@ class Turma {
     this.finalizaEm,
     this.participantes = const [],
     this.memorias = 0,
+    this.competitiva = false,
+    this.temCompeticao = false,
+    this.votando = false,
     this.diarioTitulo,
     this.diarioPaleta,
     this.diarioSticker,
@@ -39,6 +42,9 @@ class Turma {
         .map(Pessoa.deJson)
         .toList(),
     memorias: json['memorias'] as int? ?? 0,
+    competitiva: json['competitiva'] == true,
+    temCompeticao: json['tem_competicao'] == true,
+    votando: json['votando'] == true,
     diarioTitulo: json['diario_titulo'] as String?,
     diarioPaleta: json['diario_paleta'] as String?,
     diarioSticker: json['diario_sticker'] as String?,
@@ -56,6 +62,7 @@ class Turma {
   final DateTime? proporAte, finalizaEm;
   final String? desafio, diarioTitulo, diarioPaleta, diarioSticker;
   final int memorias;
+  final bool competitiva, temCompeticao, votando;
   final List<Pessoa> participantes;
   bool administra(String? id) => id == (adminId ?? criadorId);
   final Pessoa vezDe;
@@ -76,6 +83,9 @@ class Turma {
         finalizaEm: finalizaEm,
         participantes: participantes,
         memorias: memorias,
+        competitiva: competitiva,
+        temCompeticao: temCompeticao,
+        votando: votando,
         diarioTitulo: diarioTitulo,
         diarioPaleta: diarioPaleta,
         diarioSticker: diarioSticker,

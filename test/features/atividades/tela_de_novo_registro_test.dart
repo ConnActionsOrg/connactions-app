@@ -51,6 +51,33 @@ FakeApi apiComAberta({
 );
 
 void main() {
+  testWidgets('em grupo exige seleção e atribui a foto só aos participantes', (
+    tester,
+  ) async {
+    final api = apiComAberta(formato: FormatoDeAtividade.grupo);
+    final bia = pessoaDeTeste(id: 'bia', nome: 'Bia', handle: 'bia');
+    api.membrosPor['turma-1'] = [
+      membroDeTeste(pessoaDoEu(euDeTeste()), 1),
+      membroDeTeste(bia, 2),
+      membroDeTeste(pessoaDeTeste(id: 'caio', nome: 'Caio', handle: 'caio'), 3),
+    ];
+    await abrir(tester, api);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    final botao = find.widgetWithText(FilledButton, 'Postar');
+    await tester.ensureVisible(botao);
+    expect(tester.widget<FilledButton>(botao).onPressed, isNull);
+    expect(find.byType(FilterChip), findsNWidgets(2));
+    await tester.tap(find.text('Bia · @bia'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(botao);
+    await tester.tap(botao);
+    await tester.pumpAndSettle();
+    expect(
+      api.abertaPor['turma-1']!.registros.single.participantes.map((p) => p.id),
+      [euDeTeste().id, bia.id],
+    );
+  });
   testWidgets('mostra a prévia, posta com a legenda e volta com aviso', (
     tester,
   ) async {

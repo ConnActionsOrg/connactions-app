@@ -215,7 +215,7 @@ void main() {
     expect(find.textContaining('Adicionar foto'), findsNothing);
   });
 
-  testWidgets('grupo como membro: só a linha', (tester) async {
+  testWidgets('grupo como membro: também posta', (tester) async {
     await abrirFeed(
       tester,
       apiCom(
@@ -226,11 +226,7 @@ void main() {
         ),
       ),
     );
-    await rolarAte(
-      tester,
-      find.text('Só quem propôs posta as fotos desta atividade.'),
-    );
-    expect(find.textContaining('Adicionar'), findsNothing);
+    await rolarAte(tester, find.text('Adicionar foto (0/10)'));
   });
 
   testWidgets('proponente encerra: diálogo, API, vez avança e aviso', (

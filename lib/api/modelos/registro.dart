@@ -5,6 +5,7 @@ class Registro {
   const Registro({
     required this.id,
     required this.autor,
+    this.coautores = const [],
     required this.fotoUrl,
     required this.miniaturaUrl,
     required this.legenda,
@@ -13,6 +14,10 @@ class Registro {
 
   factory Registro.deJson(Map<String, dynamic> json) => Registro(
     id: json['id'] as String,
+    coautores: [
+      for (final p in json['coautores'] as List? ?? const [])
+        Pessoa.deJson(p as Map<String, dynamic>),
+    ],
     autor: Pessoa.deJson(json['autor'] as Map<String, dynamic>),
     fotoUrl: json['foto_url'] as String,
     miniaturaUrl: json['miniatura_url'] as String,
@@ -22,6 +27,8 @@ class Registro {
 
   final String id;
   final Pessoa autor;
+  final List<Pessoa> coautores;
+  List<Pessoa> get participantes => [autor, ...coautores];
   final String fotoUrl;
   final String miniaturaUrl;
   final String legenda;

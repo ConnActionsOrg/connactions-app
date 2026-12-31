@@ -28,6 +28,18 @@ typedef ObterToken = Future<String?> Function();
 /// Cliente HTTP da API. Anexa o ID token do Firebase e traduz o envelope de erro do contrato.
 class ApiHttp implements ApiConnactions {
   @override
+  Future<Map<String, dynamic>> ranking(String turma) =>
+      _enviar('GET', '/turmas/$turma/ranking');
+  @override
+  Future<void> votar(String atividade, String registro) async {
+    await _enviar(
+      'PUT',
+      '/atividades/$atividade/voto',
+      corpo: {'registro_id': registro},
+    );
+  }
+
+  @override
   Future<bool> podeLerFeedbacks() async =>
       (await _enviar('GET', '/feedbacks/acesso'))['dev'] == true;
   @override
@@ -183,6 +195,7 @@ class ApiHttp implements ApiConnactions {
   @override
   Future<Registro> registrar(
     String atividadeId, {
+    List<String> coautores = const [],
     required FotoParaEnviar foto,
     String legenda = '',
   }) async => Registro.deJson(
@@ -190,7 +203,10 @@ class ApiHttp implements ApiConnactions {
       'POST',
       '/atividades/$atividadeId/registros',
       foto: foto,
-      campos: {'legenda': legenda},
+      campos: {
+        'legenda': legenda,
+        if (coautores.isNotEmpty) 'coautores': coautores.join(','),
+      },
     ),
   );
 

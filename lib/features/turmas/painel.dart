@@ -205,6 +205,16 @@ class Painel extends ConsumerWidget {
                                       ).textTheme.titleLarge,
                                     ),
                                     Text(t.membrosPorExtenso),
+                                    if (t.votando)
+                                      TextButton.icon(
+                                        onPressed: () =>
+                                            context.push('/diario/${t.id}'),
+                                        icon: const Icon(
+                                          Icons.how_to_vote_outlined,
+                                          size: 17,
+                                        ),
+                                        label: const Text('Votar no Diário'),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -380,6 +390,14 @@ class CabecaDaTurma extends ConsumerWidget {
           ),
           label: Text(admin ? 'Gerenciar turma' : 'Ver participantes'),
         ),
+        if (turma.competitiva || turma.temCompeticao)
+          OutlinedButton.icon(
+            onPressed: () => context.push('/diario/${turma.id}'),
+            icon: const Icon(Icons.emoji_events_outlined),
+            label: Text(
+              turma.votando ? 'Votação e ranking' : 'Ranking da turma',
+            ),
+          ),
         Row(
           children: [
             for (final (label, rota) in [
